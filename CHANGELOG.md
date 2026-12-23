@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/jpe-ansible/ansible-observability/compare/v0.4.2...v0.4.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **inventory:** keep one guest per name for every reader ([#15](https://github.com/jpe-ansible/ansible-observability/issues/15)) ([936857c](https://github.com/jpe-ansible/ansible-observability/commit/936857c3f846922a8390e95f18748ba5e5d231dd))
+
 ## [0.4.2](https://github.com/jpe-ansible/ansible-observability/compare/v0.4.1...v0.4.2) (2026-12-23)
 
 
