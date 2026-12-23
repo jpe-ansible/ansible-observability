@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.4.0...v0.4.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **inventory:** give Grafana the object storage address ([#11](https://github.com/jpe-ansible/ansible-observability/issues/11)) ([8ab4d5b](https://github.com/jpe-ansible/ansible-observability/commit/8ab4d5b1fe16cd2b32a9dfe18bc6e486ef0f6087))
+
 ## [0.4.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.3.0...v0.4.0) (2026-12-23)
 
 
