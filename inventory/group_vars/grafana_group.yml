@@ -1,0 +1,14 @@
+---
+# Our values for jacobpevans.observability.grafana_stack.
+
+# Names other services register for Grafana and the login service. No default:
+# a missing guest stops the run instead of giving a URL that resolves nowhere.
+grafana_hostname: "{{ tofu_data.containers.grafana.hostname }}"
+authelia_hostname: "{{ tofu_data.containers.authelia.hostname }}"
+
+# The authenticated, read-only VictoriaMetrics query route runs through vmauth.
+grafana_stack_vmauth_enabled: true
+grafana_stack_vmauth_metrics_reader_required: true
+
+# OpenBao holds this secret once, for Grafana and for the login service.
+grafana_stack_oidc_client_secret: "{{ grafana_oidc_client_secret }}"

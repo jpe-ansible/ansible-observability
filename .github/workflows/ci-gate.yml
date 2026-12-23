@@ -58,6 +58,7 @@ jobs:
       - name: Verify the inventory the plays read
         env:
           TOFU_INVENTORY_PATH: ${{ github.workspace }}/tests/fixtures/inventory.json
+          PROXMOX_SUBDOMAIN: apps.example.test
         run: ansible-playbook tests/verify_inventory.yml
 
       - name: Verify the rendered collector configuration

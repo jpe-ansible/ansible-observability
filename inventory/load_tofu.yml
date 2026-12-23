@@ -23,5 +23,8 @@
       vars:
         inventory_resolve_container_groups:
           unifi_metrics_group: [unifi_metrics]
+          grafana_group: [grafana]
           # The collectors send their events to these; no play here changes them.
           cribl_edge: [cribl, edge]
+          # Grafana gets the mirror alert only if this group has a host.
+          git_mirror_group: [git-mirror]
