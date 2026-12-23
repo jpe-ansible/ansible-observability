@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.3.0...v0.4.0) (2026-12-23)
+
+
+### Features
+
+* **monitoring:** run the nightly Grafana check from here ([#8](https://github.com/jpe-ansible/ansible-observability/issues/8)) ([8e65590](https://github.com/jpe-ansible/ansible-observability/commit/8e6559070317450f4aaa640ab58b3d97ec56fc21))
+
+
+### Bug Fixes
+
+* **inventory:** load without a git mirror guest ([#9](https://github.com/jpe-ansible/ansible-observability/issues/9)) ([61a46b6](https://github.com/jpe-ansible/ansible-observability/commit/61a46b635051534c0ea7c6e428a7154ebf6d2b09))
+
 ## [0.3.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.2.0...v0.3.0) (2026-12-23)
 
 
