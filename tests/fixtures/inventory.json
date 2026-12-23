@@ -32,7 +32,8 @@
   },
   "vms": {
     "linux-a": { "vmid": 201, "ip": "192.0.2.31", "ansible_connection": "ssh" },
-    "windows-a": { "vmid": 202, "ip": "192.0.2.32", "ansible_connection": "winrm" }
+    "windows-a": { "vmid": 202, "ip": "192.0.2.32", "ansible_connection": "winrm" },
+    "nix-a": { "vmid": 204, "ip": "192.0.2.34", "ansible_connection": "ssh" }
   },
   "docker_vms": {
     "docker-a": { "vmid": 203, "ip": "192.0.2.33", "tags": ["docker"] }
