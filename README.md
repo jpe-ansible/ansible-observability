@@ -8,6 +8,12 @@ Deploys the monitoring and logging services. This repository holds the playbooks
 | --- | --- | --- |
 | UniFi metrics collector | `jacobpevans.observability.unifi_metrics` | `unifi_metrics` |
 | Grafana and VictoriaMetrics | `jacobpevans.observability.grafana_stack` | `grafana` |
+| Cribl Stream | `jacobpevans.observability.cribl_stream` | `cribl_stream` |
+| UniFi poller on the Cribl Stream hosts | `jacobpevans.observability.unpoller` | `unpoller` |
+| Cribl packs | `dryvist.homelab.cribl_packs` | `cribl_packs` |
+| Prometheus | `jacobpevans.observability.prometheus_stack` | `prometheus` |
+| Latency probes | `jacobpevans.observability.network_quality` | `smokeping` |
+| Proxmox exporter | `jacobpevans.observability.prometheus_pve_exporter` | `prometheus_pve_exporter` |
 
 Two tags act only when a run names them: `grafana_stack_restart` recreates Grafana's containers, `grafana_alert_status` reports its alerts.
 
@@ -33,9 +39,10 @@ Semaphore runs this repository with one template per app, for example `observabi
 A run reads these environment variables:
 
 - `BAO_ADDR`, `BAO_CACERT`, `BAO_TOKEN`
-- `OPENBAO_APPROLE_APPS_ROLE_ID` and `_SECRET_ID`
+- `OPENBAO_APPROLE_APPS_ROLE_ID` and `_SECRET_ID`; for Cribl Stream also those of `LOCAL_LLM`, `NTFY` and `CLICKHOUSE_INGEST`
 - `NETMON_HEC_TOKEN`, only if the event input asks for a token
 - `PROXMOX_SUBDOMAIN`, `SPLUNK_HEC_TOKEN`, `GRAFANA_ALERT_SLACK_BOT_TOKEN`, `GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID` for Grafana
+- `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` for the network names in Cribl Stream
 - `PROXMOX_SSH_KEY_PATH`, `TOFU_INVENTORY_PATH`, `TOFU_INVENTORY_S3_URI`
 
 ## Change it
@@ -47,6 +54,7 @@ Open a pull request against `main`. A change to a role belongs in its collection
 ```sh
 nix develop --command env TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" PROXMOX_SUBDOMAIN=apps.example.test \
   ansible-playbook tests/verify_inventory.yml
-nix develop --command ansible-playbook tests/template_render/verify/unifi_metrics.yml -e render_tmp=/tmp
+nix develop --command env PROXMOX_SUBDOMAIN=example.invalid \
+  sh -c 'for t in tests/template_render/verify/*.yml; do ansible-playbook -c local "$t" -e render_tmp=/tmp || exit 1; done'
 nix develop --command pre-commit run --all-files
 ```

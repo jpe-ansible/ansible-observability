@@ -69,3 +69,57 @@
           - grafana_stack_prometheus_url == 'http://192.0.2.16:9090'
           - grafana_stack_alert_pve_expected_nodes | int == 2
           - groups['git_mirror_group'] == ['mirror-a']
+
+- name: Verify what the Cribl Stream roles read
+  hosts: cribl_stream_group
+  gather_facts: false
+  tasks:
+    - name: Load the inputs without a secret store
+      block:
+        - name: Run the inputs step
+          ansible.builtin.include_tasks: ../playbooks/tasks/cribl_stream_inputs.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Require the stop, one host and the values from the inventory
+      ansible.builtin.assert:
+        that:
+          - stopped_without_secrets | default(false)
+          - ansible_play_hosts_all == ['stream-a']
+          - cribl_version is match('[0-9]')
+          - cribl_stream_tarball_url is match('http://192\.0\.2\.19:9000/splunk-addons/infra/cribl-.+-linux-x64\.tgz$')
+          - splunk_hec_base_url == 'https://splunk-hec.apps.example.test'
+          - cribl_stream_otel_collector_url == 'http://traces-a.example.test:4318'
+          - cribl_stream_victoriametrics_rw_url == 'http://grafana-a.example.test:8428/api/v1/write'
+          - cribl_stream_prometheus_rw_url == 'http://prometheus-a.example.test:9090/api/v1/write'
+      vars:
+        cribl_stream_otel_collector_enabled: true
+
+- name: Verify what the Prometheus roles read
+  hosts: prometheus_group
+  gather_facts: false
+  tasks:
+    - name: Load the inputs without a secret store
+      block:
+        - name: Run the inputs step
+          ansible.builtin.include_tasks: ../playbooks/tasks/prometheus_inputs.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Require the stop, one host and the scraped guests
+      ansible.builtin.assert:
+        that:
+          - stopped_without_secrets | default(false)
+          - ansible_play_hosts_all == ['prometheus']
+          - scraped | length == 13
+          - scraped is superset(['nix-a', 'linux-a', 'gpu-a'])
+          - scraped | intersect(['appliance-a', 'image-a', 'windows-a']) | length == 0
+          - cadvisor_scrape_targets == ['192.0.2.11:8080', '192.0.2.33:8080']
+          - prometheus_stack_llm_gpu_metrics_guests | map(attribute='address') | list == ['192.0.2.24']
+          - prometheus_stack_sql_exporter_db_host == 'postgres-apps.example.test'
+      vars:
+        scraped: "{{ guest_node_exporter_static_configs | map(attribute='labels.guest') | list }}"

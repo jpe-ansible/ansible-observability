@@ -1,0 +1,42 @@
+---
+# Sets running_containers: the declared containers without those the cluster
+# reports as not running. If no node answers, all declared containers stay in.
+
+- name: Read the live state of the containers from the cluster
+  ansible.builtin.command: timeout --kill-after=1 15 pvesh get /cluster/resources --type vm --output-format json
+  delegate_to: "{{ item.value.role | default(item.key, true) }}.{{ tofu_data.domain }}"
+  vars:
+    ansible_connection: ssh
+    ansible_user: root
+    ansible_ssh_private_key_file: "{{ lookup('ansible.builtin.env', 'PROXMOX_SSH_KEY_PATH') }}"
+  when: item.value.commissioned | default(true)
+  register: running_containers_answers
+  loop: "{{ tofu_data.nodes | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  changed_when: false
+  check_mode: false
+  failed_when: false
+  ignore_unreachable: true
+
+- name: Keep the containers that run
+  ansible.builtin.set_fact:
+    running_containers: >-
+      {%- set running = {} -%}
+      {%- for name, guest in tofu_data.containers.items()
+          if live | length == 0 or guest.vmid | int in live -%}
+      {%- set _ = running.update({name: guest}) -%}
+      {%- endfor -%}
+      {{ running }}
+  vars:
+    live: >-
+      {{ running_containers_answers.results
+         | selectattr('rc', 'defined') | selectattr('rc', 'equalto', 0)
+         | map(attribute='stdout') | first | default('[]') | from_json
+         | selectattr('type', 'equalto', 'lxc') | selectattr('status', 'equalto', 'running')
+         | map(attribute='vmid') | map('int') | list }}
+
+- name: Name the containers that are left out
+  ansible.builtin.debug:
+    msg: "Not running, left out: {{ tofu_data.containers | difference(running_containers) | sort | join(', ') }}"
+  when: running_containers | length < tofu_data.containers | length

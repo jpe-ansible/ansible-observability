@@ -5,14 +5,36 @@
     "node-b": { "role": "node-b", "commissioned": true },
     "node-c": { "role": "node-c", "commissioned": false }
   },
-  "constants": { "service_ports": { "splunk_hec": 8088 }, "syslog_ports": {} },
+  "constants": {
+    "service_ports": {
+      "splunk_hec": 8088, "object_storage_s3": 9000, "otel_traces_http": 4318, "prometheus_web": 9090,
+      "victoriametrics": 8428, "postgres_default": 5432
+    },
+    "syslog_ports": {}
+  },
   "containers": {
-    "collector-a": { "vmid": 101, "node": "node-a", "ip": "192.0.2.11", "tags": ["unifi_metrics"] },
+    "collector-a": { "vmid": 101, "node": "node-a", "ip": "192.0.2.11", "tags": ["unifi_metrics", "docker"] },
     "edge-a": { "vmid": 102, "node": "node-a", "ip": "192.0.2.12", "tags": ["cribl", "edge"] },
     "registry-a": { "vmid": 103, "node": "node-a", "ip": "192.0.2.13", "tags": ["registry"] },
     "grafana": { "vmid": 104, "node": "node-a", "ip": "192.0.2.14", "hostname": "grafana-a", "tags": ["grafana"] },
     "authelia": { "vmid": 105, "node": "node-a", "ip": "192.0.2.15", "hostname": "login-a", "tags": ["authelia"] },
-    "prometheus-a": { "vmid": 106, "node": "node-a", "ip": "192.0.2.16", "tags": ["prometheus"] },
-    "mirror-a": { "vmid": 107, "node": "node-a", "ip": "192.0.2.17", "tags": ["git-mirror"] }
+    "prometheus": {
+      "vmid": 106, "node": "node-a", "ip": "192.0.2.16", "hostname": "prometheus-a", "tags": ["prometheus"]
+    },
+    "mirror-a": { "vmid": 107, "node": "node-a", "ip": "192.0.2.17", "tags": ["git-mirror"] },
+    "stream-a": { "vmid": 108, "node": "node-b", "ip": "192.0.2.18", "tags": ["cribl", "stream"] },
+    "s3": { "vmid": 109, "node": "node-a", "ip": "192.0.2.19", "tags": ["object-storage"] },
+    "traces-a": { "vmid": 110, "node": "node-a", "ip": "192.0.2.20", "hostname": "traces-a", "tags": ["clickhouse"] },
+    "nix-a": { "vmid": 111, "node": "node-a", "ip": "192.0.2.21", "os_type": "nixos" },
+    "appliance-a": { "vmid": 112, "node": "node-a", "ip": "192.0.2.22", "os_type": "unmanaged" },
+    "image-a": { "vmid": 113, "node": "node-a", "ip": "192.0.2.23", "tags": ["oci-app"] },
+    "gpu-a": { "vmid": 114, "node": "node-a", "ip": "192.0.2.24", "tags": ["llm-vllm"] }
+  },
+  "vms": {
+    "linux-a": { "vmid": 201, "ip": "192.0.2.31", "ansible_connection": "ssh" },
+    "windows-a": { "vmid": 202, "ip": "192.0.2.32", "ansible_connection": "winrm" }
+  },
+  "docker_vms": {
+    "docker-a": { "vmid": 203, "ip": "192.0.2.33", "tags": ["docker"] }
   }
 }

@@ -1,0 +1,11 @@
+---
+# Names and ports of other services that the scrape jobs read.
+
+# Traefik binds its metrics entry point to this port.
+ingress_metrics_port: 8082
+
+# The guest whose processor time gets a scrape job of its own.
+plane_host: iac-platform
+
+# The primary of the applications' PostgreSQL cluster.
+postgres_apps_primary_host: "{{ lookup('env', 'POSTGRES_APPS_PRIMARY_HOST') | default('postgres-apps', true) }}"

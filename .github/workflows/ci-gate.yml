@@ -61,10 +61,13 @@ jobs:
           PROXMOX_SUBDOMAIN: apps.example.test
         run: ansible-playbook tests/verify_inventory.yml
 
-      - name: Verify the rendered collector configuration
-        run: >-
-          ansible-playbook tests/template_render/verify/unifi_metrics.yml
-          -e "render_tmp=$RUNNER_TEMP"
+      - name: Verify the rendered configurations
+        env:
+          PROXMOX_SUBDOMAIN: example.invalid
+        run: |
+          for playbook in tests/template_render/verify/*.yml; do
+            ansible-playbook -c local "$playbook" -e "render_tmp=$RUNNER_TEMP"
+          done
 
   gate:
     name: Merge Gate
