@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.2.0...v0.3.0) (2026-12-23)
+
+
+### Features
+
+* **monitoring:** deploy Cribl Stream and Prometheus ([#6](https://github.com/jpe-ansible/ansible-observability/issues/6)) ([5ced41c](https://github.com/jpe-ansible/ansible-observability/commit/5ced41c7bf0555e615b0d45bb80ffd3fe265e5d8))
+
 ## [0.2.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.1.0...v0.2.0) (2026-12-23)
 
 
