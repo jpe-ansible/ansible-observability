@@ -21,6 +21,13 @@
           {{ [] if lookup('ansible.builtin.env', 'TOFU_INVENTORY_PATH') | length > 0
              else [{'s3_uri': 's3://iac-inventory/apps/biz/docker/inventory.json'}] }}
 
+    # The inventory can still declare a machine that a container has replaced.
+    - name: Keep only the container when a machine has the same name
+      ansible.builtin.set_fact:
+        tofu_data: >-
+          {{ tofu_data | combine({'vms': tofu_data.vms | default({}, true) | dict2items
+                                           | rejectattr('key', 'in', tofu_data.containers) | list | items2dict}) }}
+
     - name: Find the containers that run
       ansible.builtin.include_tasks: load_tofu/running_containers.yml
 

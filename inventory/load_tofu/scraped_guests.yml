@@ -39,7 +39,6 @@
   # An application image runs no exporter.
   when: "'oci-app' not in (item.value.tags | default([], true))"
 
-# A container replaces the virtual machine of the same name.
 - name: Add the virtual machines to the groups Prometheus reads
   ansible.builtin.add_host:
     name: "{{ item.key }}"
@@ -51,7 +50,7 @@
   loop: >-
     {{ tofu_data.vms | default({}, true)
        | combine(tofu_data.splunk_vm | default({}, true), tofu_data.docker_vms | default({}, true))
-       | dict2items | rejectattr('key', 'in', tofu_data.containers) | list }}
+       | dict2items }}
   loop_control:
     label: "{{ item.key }}"
   changed_when: false
