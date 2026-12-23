@@ -4,8 +4,6 @@
   connection: local
   gather_facts: false
 
-  vars_files:
-    - ../../collection_roles.yml
   vars:
     ansible_become: false
     _fixture_dir: "{{ render_tmp }}"
@@ -24,8 +22,13 @@
     unifi_metrics_controller_verify_ssl: false
     unifi_metrics_hec_url: "http://192.0.2.180:8088/services/collector/event"
     unifi_metrics_hec_token: ""
-    _um_role_dir: "{{ observability_roles_dir }}/unifi_metrics/templates"
-    # Same collection-resolved path as the cribl_edge syslog play above.
+    _um_role_dir: >-
+      {{ lookup('ansible.builtin.first_found',
+                files=['templates'],
+                paths=(lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')
+                       | map('regex_replace', '$',
+                             '/ansible_collections/jacobpevans/observability/roles/unifi_metrics')
+                       | list)) }}
     _um_cribl_dir: >-
       {{ lookup('ansible.builtin.first_found',
                 files=['templates'],

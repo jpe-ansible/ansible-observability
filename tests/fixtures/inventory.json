@@ -1,0 +1,10 @@
+{
+  "domain": "example.test",
+  "nodes": { "node-a": { "role": "node-a" } },
+  "constants": { "service_ports": { "splunk_hec": 8088 }, "syslog_ports": {} },
+  "containers": {
+    "collector-a": { "vmid": 101, "node": "node-a", "ip": "192.0.2.11", "tags": ["unifi_metrics"] },
+    "edge-a": { "vmid": 102, "node": "node-a", "ip": "192.0.2.12", "tags": ["cribl", "edge"] },
+    "registry-a": { "vmid": 103, "node": "node-a", "ip": "192.0.2.13", "tags": ["registry"] }
+  }
+}

@@ -1,0 +1,41 @@
+---
+# The loader gives each play its hosts and values, and a run without secrets stops.
+#
+# Run (CI does): TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" \
+#   ansible-playbook tests/verify_inventory.yml
+
+- name: Load the sample inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Verify what the UniFi metrics role reads
+  hosts: unifi_metrics_group
+  gather_facts: false
+  tasks:
+    - name: Load the defaults of the two roles
+      ansible.builtin.include_vars:
+        file: "{{ collections_dir }}/ansible_collections/jacobpevans/{{ item }}/defaults/main.yml"
+      vars:
+        collections_dir: "{{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS') | first }}"
+      loop:
+        - observability/roles/unifi_metrics
+        - platform/roles/docker_engine
+
+    - name: Require one host, the receiver's address and the registry mirror
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['collector-a']
+          - unifi_metrics_hec_url == 'http://192.0.2.12:8088/services/collector/event'
+          - docker_engine_registry == 'registry-a.example.test:5000'
+
+    - name: Load the connection without a secret store
+      block:
+        - name: Run the secrets step
+          ansible.builtin.include_tasks: ../playbooks/tasks/unifi_secrets.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Require the stop
+      ansible.builtin.assert:
+        that: stopped_without_secrets | default(false)

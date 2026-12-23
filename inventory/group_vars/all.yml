@@ -1,0 +1,3 @@
+---
+# The port on which Cribl Edge takes HTTP events; the collector roles read it.
+cribl_hec_input_port: "{{ hostvars['localhost']['tofu_data']['constants']['service_ports']['splunk_hec'] }}"
