@@ -1,0 +1,61 @@
+---
+# Prometheus and the probes that share its host. site.yml loads the inventory first.
+
+- name: Load what the Prometheus host needs
+  hosts: prometheus_group
+  become: true
+  gather_facts: false
+  tags:
+    - prometheus
+    - blackbox
+    - smokeping
+    - prometheus_pve_exporter
+    - monitoring
+  tasks:
+    - name: Load the inventory and the secrets
+      ansible.builtin.import_tasks: tasks/prometheus_inputs.yml
+
+# The provider renumbers its side of the line, so each run finds the hops that
+# answer an echo and gives them to the two probe roles as a fact.
+- name: Discover the live WAN path
+  hosts: prometheus_group
+  become: true
+  gather_facts: false
+  tags:
+    - prometheus
+    - blackbox
+    - smokeping
+    - monitoring
+  roles:
+    - role: jacobpevans.observability.wan_hop_discovery
+
+- name: Configure Prometheus
+  hosts: prometheus_group
+  become: true
+  gather_facts: false
+  tags:
+    - prometheus
+    - blackbox
+    - monitoring
+  roles:
+    - role: jacobpevans.observability.prometheus_stack
+
+- name: Configure the latency probes
+  hosts: prometheus_group
+  become: true
+  gather_facts: false
+  tags:
+    - smokeping
+    - monitoring
+  roles:
+    - role: jacobpevans.observability.network_quality
+
+- name: Deploy the Proxmox exporter
+  hosts: prometheus_group
+  become: true
+  gather_facts: false
+  tags:
+    - prometheus_pve_exporter
+    - monitoring
+  roles:
+    - role: jacobpevans.observability.prometheus_pve_exporter

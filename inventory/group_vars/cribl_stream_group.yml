@@ -1,0 +1,122 @@
+---
+# Our values for the Cribl Stream hosts: jacobpevans.observability.cribl_stream
+# and unpoller, and dryvist.homelab.cribl_packs. A secret that is missing stops
+# the run instead of giving an empty credential.
+
+# --- Installation ---------------------------------------------------------------
+
+# homelab-contracts names the version of Cribl and of every pack once.
+cribl_catalog_path: >-
+  {{ lookup('ansible.builtin.first_found',
+            files=['ansible_collections/dryvist/homelab/roles/cribl_edge/files/cribl.json'],
+            paths=lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')) }}
+cribl_catalog: "{{ lookup('ansible.builtin.file', cribl_catalog_path) | from_json }}"
+cribl_version: "{{ cribl_catalog.version }}"
+
+# The hosts have no way to the internet, so the archive and the packs come from
+# our object storage, by address because names may not resolve yet.
+object_storage_url: >-
+  http://{{ tofu_data.containers['s3'].ip }}:{{ tofu_data.constants.service_ports.object_storage_s3 }}
+cribl_stream_tarball_url: "{{ object_storage_url }}/splunk-addons/infra/cribl-{{ cribl_version }}-linux-x64.tgz"
+cribl_packs_object_storage_base_url: "{{ object_storage_url }}/splunk-addons/cribl-packs"
+
+cribl_stream_admin_password: >-
+  {{ bao_apps_secrets.cribl_admin_password
+     | default(undef(), true) | mandatory('apps/cribl-stream has no cribl_admin_password') }}
+
+# --- Metrics --------------------------------------------------------------------
+
+# renovate: datasource=github-releases depName=unpoller/unpoller
+unpoller_version: "5.12.0"
+
+# unpoller listens on this port and Cribl Stream's scraper reads it there.
+unpoller_metrics_port: 9130
+
+# The scrape jobs that Splunk gets from the Prometheus input.
+cribl_stream_prometheus_splunk_keep_jobs:
+  - blackbox_.*
+  - smokeping
+  - pve_node_exporter
+  - pve_exporter
+  - guest_node_exporter
+  - cadvisor
+  - gatus
+  - traefik
+  - llm_router
+  - llm_gpu_engine
+  - macmon
+  - arc_listener
+  - openbao
+
+# Prometheus writes every series to the metrics store itself, so this input
+# keeps one output.
+cribl_stream_prometheus_rw_to_victoriametrics: false
+
+# Both ports are internal and not behind the ingress, so these are the guests' own names.
+cribl_stream_victoriametrics_rw_url: >-
+  http://{{ grafana_hostname }}.{{ tofu_data.domain }}:{{
+  tofu_data.constants.service_ports.victoriametrics }}/api/v1/write
+cribl_stream_prometheus_rw_url: >-
+  http://{{ tofu_data.containers.prometheus.hostname }}.{{ tofu_data.domain }}:{{
+  tofu_data.constants.service_ports.prometheus_web }}/api/v1/write
+
+# --- Events ---------------------------------------------------------------------
+
+# Alert events go from the event input straight to the shared alert webhook.
+platform_alerts_slack_webhook_key: keystone
+cribl_stream_alerts_slack_webhook: >-
+  {{ bao_ntfy_secrets[platform_alerts_slack_webhook_key]
+     | default(undef(), true) | mandatory('the shared alert webhook is not seeded') }}
+
+# The token of the Nautobot drift report's events; the sender reads the same field.
+cribl_stream_nautobot_drift_hec_token: "{{ bao_apps_secrets.nautobot_drift_hec_token | default('', true) }}"
+
+# --- Traces ---------------------------------------------------------------------
+
+# All hosts use one collector, so that it sees both sides of a service pair.
+cribl_stream_otel_collector_url: >-
+  {{ ('http://' ~ (tofu_data.containers | dict2items
+      | selectattr('value.tags', 'defined')
+      | selectattr('value.tags', 'contains', 'clickhouse')
+      | map(attribute='value.hostname') | list | first
+      | mandatory('no container has the tag clickhouse'))
+      ~ '.' ~ tofu_data.domain ~ ':' ~ tofu_data.constants.service_ports.otel_traces_http)
+     if cribl_stream_otel_collector_enabled | bool else '' }}
+
+# The field names come from the parts of the leaf's name and the kind of key.
+cribl_stream_langfuse_key_leaf:
+  service: langfuse
+  instance: main
+  access: rw
+cribl_stream_langfuse_public_key: >-
+  {{ bao_local_llm_secrets[cribl_stream_langfuse_key_leaf | combine({'kind': 'USERNAME'})
+                           | dryvist.homelab.secret_path('field')]
+     | default(undef(), true) | mandatory('the Langfuse public key is not seeded') }}
+cribl_stream_langfuse_secret_key: >-
+  {{ bao_local_llm_secrets[cribl_stream_langfuse_key_leaf | combine({'kind': 'PASSWORD'})
+                           | dryvist.homelab.secret_path('field')]
+     | default(undef(), true) | mandatory('the Langfuse secret key is not seeded') }}
+
+cribl_stream_phoenix_api_key: >-
+  {{ bao_local_llm_secrets.PHOENIX_INGEST_API_KEY
+     | default(undef(), true) | mandatory('ai/phoenix has no PHOENIX_INGEST_API_KEY') }}
+
+# This user may only insert.
+cribl_stream_clickhouse_password: >-
+  {{ bao_clickhouse_ingest_secrets.CRIBL_PASSWORD
+     | default(undef(), true) | mandatory('ai/clickhouse-ingest has no CRIBL_PASSWORD') }}
+
+# The archive of the raw traces; this key may only add objects.
+cribl_stream_trace_archive_enabled: true
+cribl_stream_trace_archive_endpoint: >-
+  {{ bao_trace_archive_b2_secrets.AWS_ENDPOINT_URL
+     | default(undef(), true) | mandatory('the trace archive has no AWS_ENDPOINT_URL') }}
+cribl_stream_trace_archive_bucket: >-
+  {{ bao_trace_archive_b2_secrets.BUCKET
+     | default(undef(), true) | mandatory('the trace archive has no BUCKET') }}
+cribl_stream_trace_archive_access_key_id: >-
+  {{ bao_trace_archive_b2_secrets.AWS_ACCESS_KEY_ID
+     | default(undef(), true) | mandatory('the trace archive has no AWS_ACCESS_KEY_ID') }}
+cribl_stream_trace_archive_secret_access_key: >-
+  {{ bao_trace_archive_b2_secrets.AWS_SECRET_ACCESS_KEY
+     | default(undef(), true) | mandatory('the trace archive has no AWS_SECRET_ACCESS_KEY') }}

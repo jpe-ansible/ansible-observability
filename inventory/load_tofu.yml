@@ -15,16 +15,33 @@
         name: dryvist.homelab.inventory_resolve
       vars:
         inventory_resolve_required_keys: [constants, containers, nodes, domain]
+        # Apps publish their guests in inventories of their own. A run on a
+        # local inventory file reads nothing from the store.
+        inventory_resolve_ingress_sources: >-
+          {{ [] if lookup('ansible.builtin.env', 'TOFU_INVENTORY_PATH') | length > 0
+             else [{'s3_uri': 's3://iac-inventory/apps/biz/docker/inventory.json'}] }}
+
+    - name: Find the containers that run
+      ansible.builtin.include_tasks: load_tofu/running_containers.yml
 
     - name: Add the containers this repository works with
       ansible.builtin.include_role:
         name: dryvist.homelab.inventory_resolve
         tasks_from: add_containers
       vars:
+        tofu_data: "{{ hostvars['localhost'].tofu_data | combine({'containers': running_containers}) }}"
         inventory_resolve_container_groups:
           unifi_metrics_group: [unifi_metrics]
           grafana_group: [grafana]
+          cribl_stream_group: [cribl, stream]
+          prometheus_group: [prometheus]
           # The collectors send their events to these; no play here changes them.
           cribl_edge: [cribl, edge]
           # Grafana gets the mirror alert only if this group has a host.
           git_mirror_group: [git-mirror]
+
+    - name: Add the guests whose metrics Prometheus reads
+      ansible.builtin.include_tasks: load_tofu/scraped_guests.yml
+
+    - name: Load the published UniFi network list
+      ansible.builtin.include_tasks: load_tofu/unifi_networks.yml

@@ -1,0 +1,42 @@
+---
+# Cribl Stream, the UniFi poller it scrapes on the same host, and its packs.
+# site.yml loads the inventory first.
+
+- name: Load what the Cribl Stream hosts need
+  hosts: cribl_stream_group
+  become: true
+  gather_facts: false
+  tags:
+    - cribl_stream
+    - unpoller
+    - cribl_packs
+  tasks:
+    - name: Load the inventory and the secrets
+      ansible.builtin.import_tasks: tasks/cribl_stream_inputs.yml
+
+- name: Configure Cribl Stream
+  hosts: cribl_stream_group
+  become: true
+  gather_facts: true
+  tags:
+    - cribl_stream
+  roles:
+    - role: jacobpevans.observability.cribl_stream
+
+- name: Install unpoller
+  hosts: cribl_stream_group
+  become: true
+  gather_facts: true
+  tags:
+    - unpoller
+  roles:
+    - role: jacobpevans.observability.unpoller
+
+- name: Install the Cribl packs
+  hosts: cribl_stream_group
+  become: true
+  gather_facts: false
+  tags:
+    - cribl_packs
+  roles:
+    - role: dryvist.homelab.cribl_packs
