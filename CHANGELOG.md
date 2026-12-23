@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/jpe-ansible/ansible-observability/compare/v0.4.1...v0.4.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **inventory:** read the container when a machine has its name ([#13](https://github.com/jpe-ansible/ansible-observability/issues/13)) ([f955f77](https://github.com/jpe-ansible/ansible-observability/commit/f955f772e46c200c07e73b6b738973f5c386d446))
+
 ## [0.4.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.4.0...v0.4.1) (2026-12-23)
 
 
