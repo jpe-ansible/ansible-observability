@@ -1,10 +1,18 @@
 {
   "domain": "example.test",
-  "nodes": { "node-a": { "role": "node-a" } },
+  "nodes": {
+    "node-a": { "role": "node-a" },
+    "node-b": { "role": "node-b", "commissioned": true },
+    "node-c": { "role": "node-c", "commissioned": false }
+  },
   "constants": { "service_ports": { "splunk_hec": 8088 }, "syslog_ports": {} },
   "containers": {
     "collector-a": { "vmid": 101, "node": "node-a", "ip": "192.0.2.11", "tags": ["unifi_metrics"] },
     "edge-a": { "vmid": 102, "node": "node-a", "ip": "192.0.2.12", "tags": ["cribl", "edge"] },
-    "registry-a": { "vmid": 103, "node": "node-a", "ip": "192.0.2.13", "tags": ["registry"] }
+    "registry-a": { "vmid": 103, "node": "node-a", "ip": "192.0.2.13", "tags": ["registry"] },
+    "grafana": { "vmid": 104, "node": "node-a", "ip": "192.0.2.14", "hostname": "grafana-a", "tags": ["grafana"] },
+    "authelia": { "vmid": 105, "node": "node-a", "ip": "192.0.2.15", "hostname": "login-a", "tags": ["authelia"] },
+    "prometheus-a": { "vmid": 106, "node": "node-a", "ip": "192.0.2.16", "tags": ["prometheus"] },
+    "mirror-a": { "vmid": 107, "node": "node-a", "ip": "192.0.2.17", "tags": ["git-mirror"] }
   }
 }

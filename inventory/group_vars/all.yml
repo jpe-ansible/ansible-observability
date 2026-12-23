@@ -1,3 +1,19 @@
 ---
 # The port on which Cribl Edge takes HTTP events; the collector roles read it.
 cribl_hec_input_port: "{{ hostvars['localhost']['tofu_data']['constants']['service_ports']['splunk_hec'] }}"
+
+# The zone of every name behind the ingress, not the zone of the guests' own names.
+ingress_domain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
+
+# Every commissioned Proxmox node by its full name; Grafana's quorum alert counts them.
+pve_exporter_scrape_targets: >-
+  {%- set out = [] -%}
+  {%- for name, node in hostvars['localhost']['tofu_data']['nodes'] | dictsort -%}
+  {%- if node.commissioned | default(true) -%}
+  {%- set _ = out.append(name ~ '.' ~ hostvars['localhost']['tofu_data']['domain']) -%}
+  {%- endif -%}
+  {%- endfor -%}
+  {{ out }}
+
+# The trust bundle for calls to OpenBao.
+openbao_ca_path: "{{ lookup('env', 'BAO_CACERT') | default('/etc/ssl/certs/ca-certificates.crt', true) }}"

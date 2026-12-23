@@ -9,12 +9,12 @@ collections:
   # The roles this repository deploys.
   - name: https://github.com/jpe-ansible/ansible-collection-observability.git
     type: git
-    version: v0.2.0
+    version: v0
 
   # The Docker role those roles depend on.
   - name: https://github.com/jpe-ansible/ansible-collection-platform.git
     type: git
-    version: v0.7.1
+    version: v0
 
   - name: community.docker
     version: "5.4.2"

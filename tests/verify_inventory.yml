@@ -2,7 +2,7 @@
 # The loader gives each play its hosts and values, and a run without secrets stops.
 #
 # Run (CI does): TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" \
-#   ansible-playbook tests/verify_inventory.yml
+#   PROXMOX_SUBDOMAIN=apps.example.test ansible-playbook tests/verify_inventory.yml
 
 - name: Load the sample inventory
   ansible.builtin.import_playbook: ../inventory/load_tofu.yml
@@ -39,3 +39,33 @@
     - name: Require the stop
       ansible.builtin.assert:
         that: stopped_without_secrets | default(false)
+
+- name: Verify what the Grafana role reads
+  hosts: grafana_group
+  gather_facts: false
+  tasks:
+    - name: Load the role's defaults
+      ansible.builtin.include_vars:
+        dir: "{{ collections_dir }}/ansible_collections/jacobpevans/observability/roles/grafana_stack/defaults/main"
+      vars:
+        collections_dir: "{{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS') | first }}"
+
+    - name: Load the inputs without a secret store
+      block:
+        - name: Run the inputs step
+          ansible.builtin.include_tasks: ../playbooks/tasks/grafana_inputs.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Require the stop, one host and the values from the inventory
+      ansible.builtin.assert:
+        that:
+          - stopped_without_secrets | default(false)
+          - ansible_play_hosts_all == ['grafana']
+          - grafana_stack_root_url == 'https://grafana-a.apps.example.test'
+          - grafana_stack_oidc_issuer == 'https://login-a.apps.example.test'
+          - grafana_stack_prometheus_url == 'http://192.0.2.16:9090'
+          - grafana_stack_alert_pve_expected_nodes | int == 2
+          - groups['git_mirror_group'] == ['mirror-a']

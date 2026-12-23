@@ -18,3 +18,39 @@
 
   roles:
     - role: jacobpevans.observability.unifi_metrics
+
+# Grafana with its dashboards and alerts, and the VictoriaMetrics it reads.
+- name: Configure Grafana
+  hosts: grafana_group
+  become: true
+  gather_facts: true
+  tags:
+    - grafana
+    - monitoring
+
+  pre_tasks:
+    - name: Load the inventory and the login client's secret
+      ansible.builtin.import_tasks: tasks/grafana_inputs.yml
+
+  roles:
+    - role: jacobpevans.observability.grafana_stack
+
+  # The play's own tags reach these tasks too, so `never` needs the condition beside it.
+  post_tasks:
+    - name: Recreate the containers on request
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.grafana_stack
+        tasks_from: restart
+        apply:
+          tags: [grafana_stack_restart]
+      when: "'grafana_stack_restart' in ansible_run_tags"
+      tags: [never, grafana_stack_restart]
+
+    - name: Report the state of the alerts on request
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.grafana_stack
+        tasks_from: alert_status
+        apply:
+          tags: [grafana_alert_status]
+      when: "'grafana_alert_status' in ansible_run_tags"
+      tags: [never, grafana_alert_status]

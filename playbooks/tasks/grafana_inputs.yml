@@ -1,0 +1,29 @@
+---
+# Gives the Grafana host the published inventory and the one secret our values
+# name. The role reads its other secrets itself.
+
+# A value that goes through hostvars twice does not resolve, so this is a fact.
+- name: Give the host the published inventory
+  ansible.builtin.set_fact:
+    tofu_data: "{{ hostvars['localhost'].tofu_data }}"
+
+- name: Read the login client's secret from OpenBao
+  ansible.builtin.include_role:
+    name: dryvist.homelab.openbao_secrets
+  vars:
+    openbao_secrets_fail_when_unavailable: true
+    openbao_secrets_fail_on_missing_credentials: true
+    openbao_secrets_strict_reads: true
+    openbao_secrets_domains:
+      - name: apps
+        paths:
+          - apps/authelia
+
+# The path also holds the secrets of other login clients; the host gets only its own.
+- name: Publish Grafana's own client secret to its host
+  ansible.builtin.set_fact:
+    grafana_oidc_client_secret: >-
+      {{ hostvars['localhost'].openbao_secrets_by_domain['apps'].authelia_oidc_grafana_client_secret
+         | default(undef(), true)
+         | mandatory('apps/authelia has no authelia_oidc_grafana_client_secret') }}
+  no_log: true

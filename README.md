@@ -7,6 +7,9 @@ Deploys the monitoring and logging services. This repository holds the playbooks
 | App | Role | Tag |
 | --- | --- | --- |
 | UniFi metrics collector | `jacobpevans.observability.unifi_metrics` | `unifi_metrics` |
+| Grafana and VictoriaMetrics | `jacobpevans.observability.grafana_stack` | `grafana` |
+
+Two tags act only when a run names them: `grafana_stack_restart` recreates Grafana's containers, `grafana_alert_status` reports its alerts.
 
 ## Layout
 
@@ -32,6 +35,7 @@ A run reads these environment variables:
 - `BAO_ADDR`, `BAO_CACERT`, `BAO_TOKEN`
 - `OPENBAO_APPROLE_APPS_ROLE_ID` and `_SECRET_ID`
 - `NETMON_HEC_TOKEN`, only if the event input asks for a token
+- `PROXMOX_SUBDOMAIN`, `SPLUNK_HEC_TOKEN`, `GRAFANA_ALERT_SLACK_BOT_TOKEN`, `GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID` for Grafana
 - `PROXMOX_SSH_KEY_PATH`, `TOFU_INVENTORY_PATH`, `TOFU_INVENTORY_S3_URI`
 
 ## Change it
@@ -41,7 +45,8 @@ Open a pull request against `main`. A change to a role belongs in its collection
 ## Validate
 
 ```sh
-nix develop --command env TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" ansible-playbook tests/verify_inventory.yml
+nix develop --command env TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" PROXMOX_SUBDOMAIN=apps.example.test \
+  ansible-playbook tests/verify_inventory.yml
 nix develop --command ansible-playbook tests/template_render/verify/unifi_metrics.yml -e render_tmp=/tmp
 nix develop --command pre-commit run --all-files
 ```
