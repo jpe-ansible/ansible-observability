@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* **grafana:** deploy Grafana from this repository ([#3](https://github.com/jpe-ansible/ansible-observability/issues/3)) ([6a5da3a](https://github.com/jpe-ansible/ansible-observability/commit/6a5da3aebc1e827b6660b75224db22d92a20716e))
+
 ## 0.1.0 (2026-12-23)
 
 
