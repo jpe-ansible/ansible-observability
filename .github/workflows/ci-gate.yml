@@ -69,6 +69,9 @@ jobs:
             ansible-playbook -c local "$playbook" -e "render_tmp=$RUNNER_TEMP"
           done
 
+      - name: Verify the expressions of the nightly Grafana check
+        run: python3 -m unittest tests.test_verify_grafana_dashboards_expression
+
   gate:
     name: Merge Gate
     needs: [ci, contracts]
