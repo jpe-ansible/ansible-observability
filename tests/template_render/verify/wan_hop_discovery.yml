@@ -33,9 +33,9 @@
         {"count":"6","host":"???"}
       ]}}
     # Mirror the generic modem + anycast defaults shared by both consumer roles.
-    network_quality_modem_ip: "192.168.100.1"
+    network_quality_modem_ip: "192.0.2.1"
     network_quality_anycast_targets: ["1.1.1.1", "8.8.8.8"]
-    prometheus_stack_modem_ip: "192.168.100.1"
+    prometheus_stack_modem_ip: "192.0.2.1"
     prometheus_stack_anycast_targets: ["1.1.1.1", "8.8.8.8"]
     # network_quality smokeping.yml.j2 inputs.
     network_quality_smokeping_interval: "1s"
@@ -95,7 +95,7 @@
         that:
           - >-
             _icmp_targets ==
-            ['192.168.100.1', '96.110.170.225', '96.108.122.13', '1.1.1.1', '8.8.8.8']
+            ['192.0.2.1', '96.110.170.225', '96.108.122.13', '1.1.1.1', '8.8.8.8']
         fail_msg: "blackbox icmp target fold wrong: {{ _icmp_targets }}"
 
     - name: Render network_quality smokeping.yml.j2 with the folded targets
@@ -118,7 +118,7 @@
         that:
           - >-
             _smokeping_yaml.targets[0].hosts ==
-            ['192.168.100.1', '96.110.170.225', '96.108.122.13', '1.1.1.1', '8.8.8.8']
+            ['192.0.2.1', '96.110.170.225', '96.108.122.13', '1.1.1.1', '8.8.8.8']
           - "'100.93.238.67' not in _smokeping_yaml.targets[0].hosts"
           - _smokeping_yaml.targets[0].interval == "1s"
           - _smokeping_yaml.targets[0].protocol == "icmp"
@@ -132,7 +132,7 @@
           - >-
             ([network_quality_modem_ip] + ([] | default([]))
              + (network_quality_anycast_targets | default([])))
-            == ['192.168.100.1', '1.1.1.1', '8.8.8.8']
+            == ['192.0.2.1', '1.1.1.1', '8.8.8.8']
         fail_msg: "empty-discovery fallback wrong"
 
     - name: Simulate a failed mtr run (rc=1, empty stdout)
