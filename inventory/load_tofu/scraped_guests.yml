@@ -13,6 +13,7 @@
     engine: "{{ tofu_data.llm_gpu_engine | default('llama_cpp') }}"
     tag_groups:
       docker: docker_group
+      git-mirror: git_mirror_group
       llm-gpu-classify: llm_gpu_classify_group
       llm-router: llm_router_group
       llm-vllm: llm_vllm_group llm_gpu_engine_group

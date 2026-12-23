@@ -37,8 +37,6 @@
           prometheus_group: [prometheus]
           # The collectors send their events to these; no play here changes them.
           cribl_edge: [cribl, edge]
-          # Grafana gets the mirror alert only if this group has a host.
-          git_mirror_group: [git-mirror]
 
     - name: Add the guests whose metrics Prometheus reads
       ansible.builtin.include_tasks: load_tofu/scraped_guests.yml
