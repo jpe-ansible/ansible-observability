@@ -1,0 +1,73 @@
+---
+# Rules our own values must keep, across the groups and against the roles.
+- name: Verify our values for Cribl Stream and Prometheus
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - ../../../inventory/group_vars/cribl_stream_group.yml
+    - ../../../inventory/group_vars/prometheus_group/00-remote-write.yml
+    - ../../../inventory/group_vars/prometheus_group/20-guest-exporters.yml
+    - ../../../inventory/group_vars/prometheus_group/60-scrape-configs.yml
+
+  vars:
+    ansible_become: false
+    cribl_stream_otel_collector_enabled: true
+    prometheus_stack_llm_router_bearer: fixture
+    tofu_data:
+      domain: lab.example.test
+      containers:
+        clickhouse: {hostname: clickhouse-fixture, tags: [clickhouse]}
+        other: {hostname: other-fixture, tags: [web]}
+      constants:
+        service_ports: {otel_traces_http: 14318}
+
+  tasks:
+    - name: Assert each metric series has one writer to the store
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - >-
+            (cribl_stream_prometheus_rw_to_victoriametrics | bool)
+            == (not (prometheus_stack_direct_histogram_write_enabled | bool))
+
+    - name: Assert the Splunk job list has the unified engine job and leaves ClickHouse out
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - "'macmon' in cribl_stream_prometheus_splunk_keep_jobs"
+          - "'llm_gpu_engine' in cribl_stream_prometheus_splunk_keep_jobs"
+          - >-
+            cribl_stream_prometheus_splunk_keep_jobs
+            | intersect(['clickhouse', 'llama_server', 'sglang_server', 'vllm_server', 'strata_server'])
+            | length == 0
+
+    - name: Assert the trace collector is reached by the tagged guest's name
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - cribl_stream_otel_collector_url == 'http://clickhouse-fixture.lab.example.test:14318'
+
+    - name: Assert a switched-off trace collector has no address
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - cribl_stream_otel_collector_url == ''
+      vars:
+        cribl_stream_otel_collector_enabled: false
+
+    - name: Assert the guest filter keeps the state of systemd units and no other systemd metric
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - "'node_systemd_unit_state' is match(_keep)"
+          - "'node_systemd_foo' is not match(_keep)"
+      vars:
+        _keep: "^(?:{{ guest_node_exporter_keep_metrics | join('|') }})$"
+
+    - name: Assert the quota exporter signs in with the router's key
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - prometheus_stack_json_exporter_credentials.zcode == prometheus_stack_llm_router_bearer
