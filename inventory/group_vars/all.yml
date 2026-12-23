@@ -27,3 +27,7 @@ openbao_ca_path: "{{ lookup('env', 'BAO_CACERT') | default('/etc/ssl/certs/ca-ce
 
 # renovate: datasource=github-releases depName=openbao/openbao
 openbao_client_version: "2.7.3"
+
+# Our object storage, by address because names may not resolve yet.
+object_storage_url: >-
+  http://{{ tofu_data.containers['s3'].ip }}:{{ tofu_data.constants.service_ports.object_storage_s3 }}

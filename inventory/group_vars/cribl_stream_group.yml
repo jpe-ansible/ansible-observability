@@ -14,9 +14,7 @@ cribl_catalog: "{{ lookup('ansible.builtin.file', cribl_catalog_path) | from_jso
 cribl_version: "{{ cribl_catalog.version }}"
 
 # The hosts have no way to the internet, so the archive and the packs come from
-# our object storage, by address because names may not resolve yet.
-object_storage_url: >-
-  http://{{ tofu_data.containers['s3'].ip }}:{{ tofu_data.constants.service_ports.object_storage_s3 }}
+# our object storage.
 cribl_stream_tarball_url: "{{ object_storage_url }}/splunk-addons/infra/cribl-{{ cribl_version }}-linux-x64.tgz"
 cribl_packs_object_storage_base_url: "{{ object_storage_url }}/splunk-addons/cribl-packs"
 

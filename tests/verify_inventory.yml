@@ -68,6 +68,7 @@
           - grafana_stack_oidc_issuer == 'https://login-a.apps.example.test'
           - grafana_stack_prometheus_url == 'http://192.0.2.16:9090'
           - grafana_stack_alert_pve_expected_nodes | int == 2
+          - object_storage_url == 'http://192.0.2.19:9000'
           - groups['git_mirror_group'] == ['mirror-a']
 
 - name: Verify what the Cribl Stream roles read
