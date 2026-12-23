@@ -1,0 +1,55 @@
+---
+# Adds the guests that Prometheus only reads, in the groups its values name. No
+# play here connects to them, so they get an address and no connection.
+
+- name: Add the running containers to the groups Prometheus reads
+  ansible.builtin.add_host:
+    name: "{{ item.key }}"
+    groups: "{{ scraped_groups | trim | split }}"
+    container_ip: "{{ item.value.ip }}"
+  vars:
+    guest_tags: "{{ item.value.tags | default([], true) }}"
+    os_type: "{{ item.value.os_type | default('debian') }}"
+    engine: "{{ tofu_data.llm_gpu_engine | default('llama_cpp') }}"
+    tag_groups:
+      docker: docker_group
+      llm-gpu-classify: llm_gpu_classify_group
+      llm-router: llm_router_group
+      llm-vllm: llm_vllm_group llm_gpu_engine_group
+      nvidia-gpu: nvidia_gpu_group
+      plex: plex_group
+      postgres: postgres_group
+      postgres_ai: postgres_ai_group
+      radarr: radarr_group
+      sonarr: sonarr_group
+      vpn: download_vpn_group
+    scraped_groups: >-
+      {{ {'nixos': 'nixos_guests', 'unmanaged': 'unmanaged_guests'}[os_type] | default('managed_linux_guests') }}
+      {{ tag_groups | dict2items | selectattr('key', 'in', guest_tags) | map(attribute='value') | join(' ') }}
+      {{ 'llm_gpu_engine_group'
+         if engine in ['vllm', 'sglang']
+         and (item.value.llm_gpu_engine_identity | default('') == engine
+              or ('llm-gpu' in guest_tags and not item.value.llm_gpu_engine_legacy_runtime_managed | default(false)))
+         else '' }}
+  loop: "{{ running_containers | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  changed_when: false
+  # An application image runs no exporter.
+  when: "'oci-app' not in (item.value.tags | default([], true))"
+
+- name: Add the virtual machines to the groups Prometheus reads
+  ansible.builtin.add_host:
+    name: "{{ item.key }}"
+    groups: >-
+      {{ (['managed_linux_guests'] if item.value.ansible_connection | default('ssh') != 'winrm' else [])
+         + (['docker_group'] if 'docker' in item.value.tags | default([], true) else [])
+         + (['docker_vms'] if item.key in tofu_data.docker_vms | default({}, true) else [])
+         + ['vms'] }}
+  loop: >-
+    {{ tofu_data.vms | default({}, true)
+       | combine(tofu_data.splunk_vm | default({}, true), tofu_data.docker_vms | default({}, true))
+       | dict2items }}
+  loop_control:
+    label: "{{ item.key }}"
+  changed_when: false

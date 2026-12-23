@@ -1,0 +1,41 @@
+---
+# Sets unifi_networks_data: the published list of networks from the object store.
+# Cribl Stream turns it into a lookup from VLAN number to name. Without the list
+# the raw numbers stay, so a failed read does not stop the run.
+
+- name: Start with an empty list
+  ansible.builtin.set_fact:
+    unifi_networks_data: []
+
+- name: Load the published UniFi network list
+  when: lookup('ansible.builtin.env', 'S3_ENDPOINT') | length > 0
+  block:
+    - name: Create a temporary file for the list
+      ansible.builtin.tempfile:
+        state: file
+        suffix: unifi_networks.json
+      register: unifi_networks_tmp
+      changed_when: false
+      check_mode: false
+
+    - name: Download the list
+      amazon.aws.s3_object:
+        bucket: iac-inventory
+        object: unifi_networks.json
+        dest: "{{ unifi_networks_tmp.path }}"
+        mode: get
+        endpoint_url: "{{ lookup('ansible.builtin.env', 'S3_ENDPOINT') }}"
+        access_key: "{{ lookup('ansible.builtin.env', 'S3_ACCESS_KEY') }}"
+        secret_key: "{{ lookup('ansible.builtin.env', 'S3_SECRET_KEY') }}"
+        region: us-east-1
+      changed_when: false
+      check_mode: false
+
+    - name: Read the list
+      ansible.builtin.set_fact:
+        unifi_networks_data: >-
+          {{ (lookup('ansible.builtin.file', unifi_networks_tmp.path) | from_json).networks | default([]) }}
+  rescue:
+    - name: Say that the network names are missing
+      ansible.builtin.debug:
+        msg: "The UniFi network list did not load; Cribl Stream keeps the VLAN numbers."

@@ -1,9 +1,8 @@
 ---
 # Our values for jacobpevans.observability.grafana_stack.
 
-# Names other services register for Grafana and the login service. No default:
-# a missing guest stops the run instead of giving a URL that resolves nowhere.
-grafana_hostname: "{{ tofu_data.containers.grafana.hostname }}"
+# The name the login service has. No default: a missing guest stops the run
+# instead of giving a URL that resolves nowhere.
 authelia_hostname: "{{ tofu_data.containers.authelia.hostname }}"
 
 # The authenticated, read-only VictoriaMetrics query route runs through vmauth.

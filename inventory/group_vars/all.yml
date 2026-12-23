@@ -5,6 +5,9 @@ cribl_hec_input_port: "{{ hostvars['localhost']['tofu_data']['constants']['servi
 # The zone of every name behind the ingress, not the zone of the guests' own names.
 ingress_domain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
 
+# Splunk's event input behind the ingress. It has a name of its own there.
+splunk_hec_base_url: "https://splunk-hec.{{ ingress_domain }}"
+
 # Every commissioned Proxmox node by its full name; Grafana's quorum alert counts them.
 pve_exporter_scrape_targets: >-
   {%- set out = [] -%}
@@ -15,5 +18,12 @@ pve_exporter_scrape_targets: >-
   {%- endfor -%}
   {{ out }}
 
+# The host that also runs the metrics store. No default: a missing guest stops
+# the run instead of giving a URL that resolves nowhere.
+grafana_hostname: "{{ tofu_data.containers.grafana.hostname }}"
+
 # The trust bundle for calls to OpenBao.
 openbao_ca_path: "{{ lookup('env', 'BAO_CACERT') | default('/etc/ssl/certs/ca-certificates.crt', true) }}"
+
+# renovate: datasource=github-releases depName=openbao/openbao
+openbao_client_version: "2.7.3"

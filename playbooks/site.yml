@@ -19,6 +19,12 @@
   roles:
     - role: jacobpevans.observability.unifi_metrics
 
+- name: Deploy Cribl Stream
+  ansible.builtin.import_playbook: cribl-stream.yml
+
+- name: Deploy Prometheus and the network probes
+  ansible.builtin.import_playbook: network-monitoring.yml
+
 # Grafana with its dashboards and alerts, and the VictoriaMetrics it reads.
 - name: Configure Grafana
   hosts: grafana_group
