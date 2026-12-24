@@ -11,3 +11,16 @@ grafana_stack_vmauth_metrics_reader_required: true
 
 # OpenBao holds this secret once, for Grafana and for the login service.
 grafana_stack_oidc_client_secret: "{{ grafana_oidc_client_secret }}"
+
+# This line sleeps at night by its own schedule. If it is not back when these
+# hours end, the alert posts then.
+grafana_stack_alert_quiet_hours:
+  - name: second-internet-line-sleeps
+    matchers:
+      - ["alertname", "=", "Internet line is down"]
+      - ["wan_networkgroup", "=", "WAN2"]
+    time_intervals:
+      - times:
+          - {start_time: "21:25", end_time: "24:00"}
+          - {start_time: "00:00", end_time: "04:45"}
+        location: America/New_York
