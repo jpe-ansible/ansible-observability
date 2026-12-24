@@ -1,0 +1,68 @@
+---
+# The push server, the status page and the watchdog that reports to both.
+- name: Configure ntfy push notification server
+  hosts: ntfy_group
+  become: true
+  gather_facts: false
+  tags:
+    - ntfy
+    - notifications
+    - push
+
+  pre_tasks:
+    - name: Load the monitoring secrets
+      ansible.builtin.import_tasks: tasks/monitoring_secrets.yml
+
+    - name: Load ntfy's own secrets
+      ansible.builtin.import_tasks: tasks/ntfy_secrets.yml
+
+  roles:
+    - role: jacobpevans.observability.ntfy_docker
+
+- name: Configure status stack (Gatus + Uptime Kuma)
+  hosts: status_group
+  become: true
+  gather_facts: false
+  tags:
+    - status
+    - dashboard
+    - observability
+    - collaboration
+
+  # A role inherits the tags of its play. The tags of its parts stand on these
+  # steps only, so a run for one part leaves the others alone.
+  pre_tasks:
+    - name: Gather facts
+      ansible.builtin.setup:
+      tags: [gatus, uptime_kuma, autokuma]
+
+    - name: Load the monitoring secrets
+      ansible.builtin.import_tasks: tasks/monitoring_secrets.yml
+      tags: [gatus, uptime_kuma, autokuma]
+
+  tasks:
+    - name: Include the status page role
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.status_stack
+        apply:
+          tags: [status, dashboard, observability, collaboration]
+      tags: [gatus, uptime_kuma, autokuma]
+
+# Each host reports its own services, so silence raises an alert. A host
+# without a check loses the watchdog.
+- name: Deploy the service watchdog
+  hosts: technitium_dns_group:traefik_group:haproxy_group:openbao_group:docker_vms:ntfy_group
+  become: true
+  gather_facts: false
+  tags:
+    - service_deadman
+    - monitoring
+    - deadman
+    - resiliency
+
+  pre_tasks:
+    - name: Load the monitoring secrets
+      ansible.builtin.import_tasks: tasks/monitoring_secrets.yml
+
+  roles:
+    - role: jacobpevans.observability.service_deadman

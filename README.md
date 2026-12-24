@@ -14,6 +14,9 @@ Deploys the monitoring and logging services. This repository holds the playbooks
 | Prometheus | `jacobpevans.observability.prometheus_stack` | `prometheus` |
 | Latency probes | `jacobpevans.observability.network_quality` | `smokeping` |
 | Proxmox exporter | `jacobpevans.observability.prometheus_pve_exporter` | `prometheus_pve_exporter` |
+| ntfy push server | `jacobpevans.observability.ntfy_docker` | `ntfy` |
+| Status page and uptime monitors | `jacobpevans.observability.status_stack` | `status` |
+| Service watchdog | `jacobpevans.observability.service_deadman` | `service_deadman` |
 
 Two tags act only when a run names them: `grafana_stack_restart` recreates Grafana's containers, `grafana_alert_status` reports its alerts.
 
@@ -36,10 +39,13 @@ nix develop --command ansible-galaxy collection install -r requirements.yml -p .
 
 Semaphore runs this repository with one template per app, for example `observability-unifi-metrics`. For a dry run, start the template with `--check --diff`.
 
+Cribl Stream restarts when a run changes it. A restart loses no trace file: Cribl uploads the open ones when it stops, so no copy is needed before a run.
+
 A run reads these environment variables:
 
 - `BAO_ADDR`, `BAO_CACERT`, `BAO_TOKEN`
 - `OPENBAO_APPROLE_APPS_ROLE_ID` and `_SECRET_ID`; for Cribl Stream also those of `LOCAL_LLM`, `NTFY` and `CLICKHOUSE_INGEST`
+- the same pair of `MONITORING` for ntfy, the status page and the watchdog; for ntfy also that of `NTFY`
 - `NETMON_HEC_TOKEN`, only if the event input asks for a token
 - `PROXMOX_SUBDOMAIN`, `SPLUNK_HEC_TOKEN`, `GRAFANA_ALERT_SLACK_BOT_TOKEN`, `GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID` for Grafana
 - `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` for the network names in Cribl Stream

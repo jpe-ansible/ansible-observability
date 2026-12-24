@@ -25,6 +25,9 @@
 - name: Deploy Prometheus and the network probes
   ansible.builtin.import_playbook: network-monitoring.yml
 
+- name: Deploy ntfy, the status page and the watchdog
+  ansible.builtin.import_playbook: notifications.yml
+
 # Grafana with its dashboards and alerts, and the VictoriaMetrics it reads.
 - name: Configure Grafana
   hosts: grafana_group

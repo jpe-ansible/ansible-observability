@@ -116,7 +116,7 @@
         that:
           - stopped_without_secrets | default(false)
           - ansible_play_hosts_all == ['prometheus']
-          - scraped | length == 13
+          - scraped | length == 19
           - prometheus_guest_scrape_meta['nix-a'].address == '192.0.2.21'
           - "'nix-a' not in groups['vms']"
           - scraped is superset(['nix-a', 'linux-a', 'gpu-a'])
@@ -126,3 +126,43 @@
           - prometheus_stack_sql_exporter_db_host == 'postgres-apps.example.test'
       vars:
         scraped: "{{ guest_node_exporter_static_configs | map(attribute='labels.guest') | list }}"
+
+- name: Verify what ntfy, the status page and the watchdog read
+  hosts: status_group:ntfy_group
+  gather_facts: false
+  tasks:
+    - name: Load the defaults of the status page
+      ansible.builtin.include_vars:
+        file: "{{ collections_dir }}/ansible_collections/jacobpevans/observability/roles/status_stack/defaults/main.yml"
+      vars:
+        collections_dir: "{{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS') | first }}"
+
+    - name: Load the inputs without a secret store
+      block:
+        - name: Run the inputs step
+          ansible.builtin.include_tasks: ../playbooks/tasks/monitoring_secrets.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    # The status page raises an alert for every watchdog that falls silent, so
+    # it must know each one.
+    - name: Require the stop, the hosts and one receiver for each check
+      ansible.builtin.assert:
+        that:
+          - stopped_without_secrets | default(false)
+          - ansible_play_hosts_all | sort == ['push-a', 'status-a']
+          - ntfy_docker_ai_jobs_enabled | default(false) == (inventory_hostname == 'push-a')
+          - status_stack_deadman_endpoints | map(attribute='name') | sort == expected
+      vars:
+        expected:
+          - download-vpn
+          - github-runner-data-disk-docker-a
+          - haproxy-vip-balancer-a
+          - nginx-syslog-lb-balancer-a
+          - ntfy-push-a
+          - openbao-vault-a
+          - sqlite-backup
+          - technitium-dns-dns-a
+          - traefik-entrance-a

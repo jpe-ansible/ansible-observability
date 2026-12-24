@@ -11,6 +11,11 @@ collections:
     type: git
     version: v0
 
+  # The service catalog that the status page shows.
+  - name: https://github.com/jpe-ansible/ansible-collection-apps.git
+    type: git
+    version: v0
+
   # The Docker role those roles depend on.
   - name: https://github.com/jpe-ansible/ansible-collection-platform.git
     type: git

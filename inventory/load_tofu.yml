@@ -42,8 +42,23 @@
           grafana_group: [grafana]
           cribl_stream_group: [cribl, stream]
           prometheus_group: [prometheus]
+          ntfy_group: [push]
+          status_group: [status]
+          # The watchdog runs on these; their services deploy from other repositories.
+          technitium_dns_group: [dns]
+          traefik_group: [traefik]
+          haproxy_group: [haproxy]
+          openbao_group: [openbao]
           # The collectors send their events to these; no play here changes them.
           cribl_edge: [cribl, edge]
+
+    - name: Add the virtual machines with a watchdog
+      ansible.builtin.include_role:
+        name: dryvist.homelab.inventory_resolve
+        tasks_from: add_vms
+      vars:
+        inventory_resolve_vm_groups:
+          docker_vms: []
 
     - name: Add the guests whose metrics Prometheus reads
       ansible.builtin.include_tasks: load_tofu/scraped_guests.yml
