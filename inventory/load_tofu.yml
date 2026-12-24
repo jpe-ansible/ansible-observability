@@ -65,3 +65,6 @@
 
     - name: Load the published UniFi network list
       ansible.builtin.include_tasks: load_tofu/unifi_networks.yml
+
+    - name: List what the status page watches
+      ansible.builtin.include_tasks: load_tofu/monitor_targets.yml

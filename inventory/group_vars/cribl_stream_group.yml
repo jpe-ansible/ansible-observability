@@ -61,7 +61,6 @@ cribl_stream_prometheus_rw_url: >-
 # --- Events ---------------------------------------------------------------------
 
 # Alert events go from the event input straight to the shared alert webhook.
-platform_alerts_slack_webhook_key: keystone
 cribl_stream_alerts_slack_webhook: >-
   {{ bao_ntfy_secrets[platform_alerts_slack_webhook_key]
      | default(undef(), true) | mandatory('the shared alert webhook is not seeded') }}

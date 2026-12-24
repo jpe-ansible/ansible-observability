@@ -8,6 +8,12 @@ ingress_domain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
 # Splunk's event input behind the ingress. It has a name of its own there.
 splunk_hec_base_url: "https://splunk-hec.{{ ingress_domain }}"
 
+# Splunk's management port behind the ingress; the catalog checks its health there.
+splunk_mgmt_base_url: "https://splunk-mgmt.{{ ingress_domain }}"
+
+# The shared alert webhook's name in the secret store; Cribl Stream and ntfy send to it.
+platform_alerts_slack_webhook_key: keystone
+
 # Every commissioned Proxmox node by its full name; Grafana's quorum alert counts them.
 pve_exporter_scrape_targets: >-
   {%- set out = [] -%}

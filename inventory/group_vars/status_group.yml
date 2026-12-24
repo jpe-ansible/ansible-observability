@@ -1,0 +1,7 @@
+---
+# Without this list the page shows no guest, node or health check, so a missing
+# one stops the run.
+status_stack_monitor_targets: "{{ hostvars['localhost'].monitor_targets }}"
+
+# The registry that the Docker engine role finds in the published inventory.
+package_cache_registry: "{{ docker_engine_published_registry }}"

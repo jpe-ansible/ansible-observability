@@ -7,6 +7,16 @@
 - name: Load the sample inventory
   ansible.builtin.import_playbook: ../inventory/load_tofu.yml
 
+- name: Verify how the list of watched services is made
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_become: false
+  tasks:
+    - name: Run the list on guests that cover each branch
+      ansible.builtin.include_tasks: tasks/verify_monitor_targets.yml
+
 - name: Verify what the UniFi metrics role reads
   hosts: unifi_metrics_group
   gather_facts: false
@@ -127,6 +137,31 @@
       vars:
         scraped: "{{ guest_node_exporter_static_configs | map(attribute='labels.guest') | list }}"
 
+# This play comes before the next one, which loads the role's defaults over the
+# values of the group.
+- name: Verify what the status page watches
+  hosts: status_group
+  gather_facts: false
+  tasks:
+    - name: Load the defaults of the Docker engine
+      ansible.builtin.include_vars:
+        file: "{{ collections_dir }}/ansible_collections/jacobpevans/platform/roles/docker_engine/defaults/main.yml"
+      vars:
+        collections_dir: "{{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS') | first }}"
+
+    - name: Require every guest, every node and the registry
+      ansible.builtin.assert:
+        that:
+          - status_stack_monitor_targets.icmp | map(attribute='name') | sort == guests | union(nodes) | sort
+          - status_stack_monitor_targets.tcp | length == 3 * nodes | length
+          - status_stack_monitor_targets.http | map(attribute='name') | sort == services
+          - package_cache_registry == 'registry-a.example.test:5000'
+      vars:
+        published: "{{ hostvars['localhost'].tofu_data }}"
+        guests: "{{ published.containers | combine(published.vms, published.docker_vms) | list }}"
+        nodes: "{{ published.nodes | list }}"
+        services: [edge-a-health, stream-a-health, technitium-api-dns-a, vault-a-health]
+
 - name: Verify what ntfy, the status page and the watchdog read
   hosts: status_group:ntfy_group
   gather_facts: false
@@ -155,6 +190,8 @@
           - ansible_play_hosts_all | sort == ['push-a', 'status-a']
           - ntfy_docker_ai_jobs_enabled | default(false) == (inventory_hostname == 'push-a')
           - status_stack_deadman_endpoints | map(attribute='name') | sort == expected
+          - platform_alerts_slack_webhook_key == 'keystone'
+          - splunk_mgmt_base_url == 'https://splunk-mgmt.apps.example.test'
       vars:
         expected:
           - download-vpn
