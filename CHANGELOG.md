@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.6.0...v0.6.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* give ntfy and the status page the values they read ([#21](https://github.com/jpe-ansible/ansible-observability/issues/21)) ([c2081dc](https://github.com/jpe-ansible/ansible-observability/commit/c2081dc4bca91822a355e63db8bf9c6e6c762bf4))
+
 ## [0.6.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.5.0...v0.6.0) (2026-12-24)
 
 
