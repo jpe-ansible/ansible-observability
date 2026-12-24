@@ -23,6 +23,14 @@
       {{ tofu_data.constants.service_ports.homeassistant_web
          | mandatory('service_ports.homeassistant_web missing — regenerate the published inventory') }}
     monitor_targets_homeassistant_health_path: "/"
+    # Sent in addition to the default alert. 60 failed checks are one hour, and
+    # low priority makes no sound on a phone.
+    monitor_targets_homeassistant_alerts:
+      - failure-threshold: 60
+        description: Home Assistant sends the freezer alarm to the phones. While it is down, no alarm comes.
+        provider-override:
+          topic: critical
+          priority: 2
     # Ports that the products fix. Edge guests answer on the Cribl Edge port and
     # stream guests on the port of the native Cribl install.
     monitor_targets_cribl_edge_port: 9420
@@ -152,6 +160,7 @@
            'path': monitor_targets_homeassistant_health_path,
            'expect_status': [200, 302],
            'group': 'service',
+           'alerts': monitor_targets_homeassistant_alerts,
          }] }}
   loop: "{{ monitor_targets_guests | dict2items }}"
   loop_control:
