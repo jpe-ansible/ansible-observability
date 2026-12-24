@@ -1,4 +1,7 @@
 ---
+# Both wall repositories release here.
+wall_release_base: https://github.com/dryvist
+
 # The slides that follow the wall's own pages. A route is a name behind the
 # ingress; the login service lets the wall's screen open exactly these.
 wall_slides:

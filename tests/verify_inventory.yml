@@ -114,6 +114,7 @@
           board-a: []
           board-b: [glance_llm_profile_enabled, glance_llm_profile_bearer_token]
           wall-a:
+            - wall_release_base
             - wall_slides
             - wall_mc8_pinned_callers
             - wall_repo_graph_repo
