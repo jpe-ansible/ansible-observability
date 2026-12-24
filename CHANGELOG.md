@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.5.0...v0.6.0) (2026-12-24)
+
+
+### Features
+
+* **notifications:** deploy ntfy, the status page and the watchdog ([#18](https://github.com/jpe-ansible/ansible-observability/issues/18)) ([39e2b7d](https://github.com/jpe-ansible/ansible-observability/commit/39e2b7dc5f1e67f8c17e1ec06298b3d4c1947429))
+
 ## [0.5.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.4.3...v0.5.0) (2026-12-24)
 
 
