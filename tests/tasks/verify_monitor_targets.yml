@@ -119,9 +119,13 @@
         (monitor_targets.http | selectattr('name', 'equalto', 'mt-homeassistant-health')
          | map(attribute='expect_status') | list)
         == [[200, 302]]
+      - >-
+        (monitor_targets.http | selectattr('name', 'equalto', 'mt-homeassistant-health')
+         | first).alerts | map(attribute='provider-override') | map(attribute='topic') | list
+        == ['critical']
     fail_msg: >-
-      The Home Assistant target must use its published hostname, web port, root path,
-      and accepted response statuses.
+      The Home Assistant target must use its published hostname, web port, root path
+      and accepted response statuses, and alert the critical topic.
 
 - name: Assert a DNS guest gets a check of its web interface
   ansible.builtin.assert:
