@@ -95,6 +95,8 @@
         cribl_stream_group: "{{ _cribl_stream_defaults.cribl_stream_group }}"
         cribl_stream_github_actions_lookback_seconds: >-
           {{ _cribl_stream_defaults.cribl_stream_github_actions_lookback_seconds }}
+        cribl_stream_github_actions_cut_lookback_seconds: >-
+          {{ _cribl_stream_defaults.cribl_stream_github_actions_cut_lookback_seconds | default(7200) }}
         cribl_stream_github_actions_runners_org: "{{ _cribl_stream_defaults.cribl_stream_github_actions_runners_org }}"
         cribl_stream_hermes_cron_suppress_seconds: >-
           {{ _cribl_stream_defaults.cribl_stream_hermes_cron_suppress_seconds }}
