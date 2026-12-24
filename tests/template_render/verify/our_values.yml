@@ -32,10 +32,11 @@
             (cribl_stream_prometheus_rw_to_victoriametrics | bool)
             == (not (prometheus_stack_direct_histogram_write_enabled | bool))
 
-    - name: Assert the Splunk job list has the unified engine job and leaves ClickHouse out
+    - name: Assert the Splunk job list has the home and unified engine jobs and leaves ClickHouse out
       ansible.builtin.assert:
         quiet: true
         that:
+          - "'home_assistant' in cribl_stream_prometheus_splunk_keep_jobs"
           - "'macmon' in cribl_stream_prometheus_splunk_keep_jobs"
           - "'llm_gpu_engine' in cribl_stream_prometheus_splunk_keep_jobs"
           - >-

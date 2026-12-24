@@ -45,6 +45,7 @@ cribl_stream_prometheus_splunk_keep_jobs:
   - macmon
   - arc_listener
   - openbao
+  - home_assistant
 
 # Prometheus writes every series to the metrics store itself, so this input
 # keeps one output.
