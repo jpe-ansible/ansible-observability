@@ -1,0 +1,4 @@
+---
+# How many runner services each machine has; the watchdog checks that they run.
+# The runners themselves deploy from ansible-cicd.
+github_runner_replicas: "{{ {'docker-host-540': 4}[inventory_hostname] | default(0) }}"

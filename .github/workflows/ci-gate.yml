@@ -72,6 +72,19 @@ jobs:
       - name: Verify the expressions of the nightly Grafana check
         run: python3 -m unittest tests.test_verify_grafana_dashboards_expression
 
+      - name: Verify that a second AutoKuma and pipeline render changes nothing
+        shell: bash
+        run: |
+          for playbook in autokuma_monitors cribl_stream_pipelines; do
+            ansible-playbook -c local "tests/template_render/verify/$playbook.yml" |
+              tee /dev/stderr | grep -E "localhost .*changed=0 "
+          done
+
+      - name: Verify the notification roles against the values here
+        run: |
+          uv pip install --system 'pytest==9.2.0'
+          python3 -m pytest -q tests
+
   gate:
     name: Merge Gate
     needs: [ci, contracts]

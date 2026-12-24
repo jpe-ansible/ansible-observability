@@ -28,7 +28,13 @@
     "nix-a": { "vmid": 111, "node": "node-a", "ip": "192.0.2.21", "os_type": "nixos" },
     "appliance-a": { "vmid": 112, "node": "node-a", "ip": "192.0.2.22", "os_type": "unmanaged" },
     "image-a": { "vmid": 113, "node": "node-a", "ip": "192.0.2.23", "tags": ["oci-app"] },
-    "gpu-a": { "vmid": 114, "node": "node-a", "ip": "192.0.2.24", "tags": ["llm-vllm"] }
+    "gpu-a": { "vmid": 114, "node": "node-a", "ip": "192.0.2.24", "tags": ["llm-vllm"] },
+    "push-a": { "vmid": 115, "node": "node-a", "ip": "192.0.2.25", "tags": ["push"] },
+    "status-a": { "vmid": 116, "node": "node-a", "ip": "192.0.2.26", "tags": ["status"] },
+    "dns-a": { "vmid": 117, "node": "node-a", "ip": "192.0.2.27", "tags": ["dns"] },
+    "entrance-a": { "vmid": 118, "node": "node-a", "ip": "192.0.2.28", "tags": ["traefik"] },
+    "balancer-a": { "vmid": 119, "node": "node-a", "ip": "192.0.2.29", "tags": ["haproxy"] },
+    "vault-a": { "vmid": 120, "node": "node-a", "ip": "192.0.2.30", "tags": ["openbao"] }
   },
   "vms": {
     "linux-a": { "vmid": 201, "ip": "192.0.2.31", "ansible_connection": "ssh" },
