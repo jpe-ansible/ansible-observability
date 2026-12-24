@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.7.0...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* **status:** alert the critical topic when Home Assistant is down for an hour ([#27](https://github.com/jpe-ansible/ansible-observability/issues/27)) ([6856ad8](https://github.com/jpe-ansible/ansible-observability/commit/6856ad871cf34945c975b284b48811a963be904b))
+
 ## [0.7.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.6.1...v0.7.0) (2026-12-24)
 
 
