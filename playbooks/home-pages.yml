@@ -1,0 +1,53 @@
+---
+# The home pages and the server-room wall. All three list the services of the
+# published route table; no service is named here.
+- name: Configure Homepage
+  hosts: homepage_group
+  become: true
+  gather_facts: false
+  tags:
+    - homepage
+    - dashboard
+
+  pre_tasks:
+    - name: Load what the home pages read
+      ansible.builtin.import_tasks: tasks/home_page_inputs.yml
+
+  roles:
+    - role: jacobpevans.apps.homepage
+
+- name: Configure Glance
+  hosts: glance_group
+  become: true
+  gather_facts: false
+  tags:
+    - glance
+    - dashboard
+
+  pre_tasks:
+    - name: Load what the home pages read
+      ansible.builtin.import_tasks: tasks/home_page_inputs.yml
+
+    - name: Load the key of the model profile tile
+      ansible.builtin.import_tasks: tasks/glance_secrets.yml
+
+  roles:
+    - role: jacobpevans.apps.glance
+
+- name: Configure the server-room wall
+  hosts: wall_group
+  become: true
+  gather_facts: false
+  tags:
+    - wall
+    - dashboard
+
+  pre_tasks:
+    - name: Load what the home pages read
+      ansible.builtin.import_tasks: tasks/home_page_inputs.yml
+
+    - name: Load the wall's ClickHouse password
+      ansible.builtin.import_tasks: tasks/wall_secrets.yml
+
+  roles:
+    - role: jacobpevans.apps.wall

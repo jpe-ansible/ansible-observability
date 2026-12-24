@@ -35,7 +35,10 @@
     "dns-a": { "vmid": 117, "hostname": "dns-a", "node": "node-a", "ip": "192.0.2.27", "tags": ["dns"] },
     "entrance-a": { "vmid": 118, "hostname": "entrance-a", "node": "node-a", "ip": "192.0.2.28", "tags": ["traefik"] },
     "balancer-a": { "vmid": 119, "hostname": "balancer-a", "node": "node-a", "ip": "192.0.2.29", "tags": ["haproxy"] },
-    "vault-a": { "vmid": 120, "hostname": "vault-a", "node": "node-a", "ip": "192.0.2.30", "tags": ["openbao"] }
+    "vault-a": { "vmid": 120, "hostname": "vault-a", "node": "node-a", "ip": "192.0.2.30", "tags": ["openbao"] },
+    "board-a": { "vmid": 121, "hostname": "board-a", "node": "node-a", "ip": "192.0.2.35", "tags": ["homepage", "docker"] },
+    "board-b": { "vmid": 122, "hostname": "board-b", "node": "node-a", "ip": "192.0.2.36", "tags": ["glance"] },
+    "wall-a": { "vmid": 123, "hostname": "wall-a", "node": "node-a", "ip": "192.0.2.37", "tags": ["wall"] }
   },
   "vms": {
     "linux-a": { "vmid": 201, "hostname": "linux-a", "ip": "192.0.2.31", "ansible_connection": "ssh" },

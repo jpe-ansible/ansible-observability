@@ -1,0 +1,3 @@
+---
+# The registry that the Docker engine role finds in the published inventory.
+package_cache_registry: "{{ docker_engine_published_registry }}"

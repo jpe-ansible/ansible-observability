@@ -1,0 +1,30 @@
+---
+# The slides that follow the wall's own pages. A route is a name behind the
+# ingress; the login service lets the wall's screen open exactly these.
+wall_slides:
+  - name: GLANCE
+    route: glance
+  - name: HOMARR
+    route: homarr-v2
+    path: /boards/wall
+  - name: UNIFI INSIGHTS
+    route: unifi-insights
+
+# Router callers that stay in view with no traffic. The router's own
+# health-check alias is never pinned.
+wall_mc8_pinned_callers:
+  - dify
+  - donna
+  - pepper
+  - hermes-default
+  - name: hermes fleet
+    match: "hermes-*"
+  - github-actions
+  - github-actions-oss-interim
+
+# The repository graph names private repositories: its own hostname, behind the login.
+wall_repo_graph_repo: "{{ lookup('env', 'WALL_REPO_GRAPH_REPO') }}"
+wall_repo_graph_fqdn: "repo-graph.{{ ingress_domain }}"
+wall_repo_graph_auth_url: "https://authelia.{{ ingress_domain }}/api/authz/auth-request"
+wall_bao_addr: "{{ lookup('env', 'BAO_ADDR') }}"
+wall_bao_token: "{{ lookup('env', 'BAO_TOKEN') | default(lookup('env', 'VAULT_TOKEN'), true) }}"

@@ -1,0 +1,4 @@
+---
+# The tile with the router's model profile. Its key comes from
+# playbooks/tasks/glance_secrets.yml.
+glance_llm_profile_enabled: true

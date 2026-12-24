@@ -16,6 +16,9 @@ Deploys the monitoring and logging services. This repository holds the playbooks
 | Proxmox exporter | `jacobpevans.observability.prometheus_pve_exporter` | `prometheus_pve_exporter` |
 | ntfy push server | `jacobpevans.observability.ntfy_docker` | `ntfy` |
 | Status page and uptime monitors | `jacobpevans.observability.status_stack` | `status` |
+| Homepage | `jacobpevans.apps.homepage` | `homepage` |
+| Glance | `jacobpevans.apps.glance` | `glance` |
+| Server-room wall with the repository graph | `jacobpevans.apps.wall` | `wall` |
 | Service watchdog | `jacobpevans.observability.service_deadman` | `service_deadman` |
 
 Two tags act only when a run names them: `grafana_stack_restart` recreates Grafana's containers, `grafana_alert_status` reports its alerts.
@@ -46,6 +49,7 @@ A run reads these environment variables:
 - `BAO_ADDR`, `BAO_CACERT`, `BAO_TOKEN`
 - `OPENBAO_APPROLE_APPS_ROLE_ID` and `_SECRET_ID`; for Cribl Stream also those of `LOCAL_LLM`, `NTFY` and `CLICKHOUSE_INGEST`
 - the same pair of `MONITORING` for ntfy, the status page and the watchdog; for ntfy also that of `NTFY`
+- the same pair of `CLICKHOUSE_WALL` for the wall, and `WALL_REPO_GRAPH_REPO` (owner/name) for its repository graph
 - `NETMON_HEC_TOKEN`, only if the event input asks for a token
 - `PROXMOX_SUBDOMAIN`, `SPLUNK_HEC_TOKEN`, `GRAFANA_ALERT_SLACK_BOT_TOKEN`, `GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID` for Grafana
 - `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` for the network names in Cribl Stream
