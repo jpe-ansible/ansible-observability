@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.4.3...v0.5.0) (2026-12-24)
+
+
+### Features
+
+* **grafana:** keep the sleeping internet line silent at night ([#17](https://github.com/jpe-ansible/ansible-observability/issues/17)) ([990c766](https://github.com/jpe-ansible/ansible-observability/commit/990c76698e9d01f39dd828ed226b4e74ddd0f9f5))
+
 ## [0.4.3](https://github.com/jpe-ansible/ansible-observability/compare/v0.4.2...v0.4.3) (2026-12-23)
 
 
