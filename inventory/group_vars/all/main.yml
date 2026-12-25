@@ -32,7 +32,7 @@ grafana_hostname: "{{ tofu_data.containers.grafana.hostname }}"
 openbao_ca_path: "{{ lookup('env', 'BAO_CACERT') | default('/etc/ssl/certs/ca-certificates.crt', true) }}"
 
 # renovate: datasource=github-releases depName=openbao/openbao
-openbao_client_version: "2.7.3"
+openbao_client_version: "2.7.4"
 
 # Our object storage, by address because names may not resolve yet.
 object_storage_url: >-
