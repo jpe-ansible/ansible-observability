@@ -69,6 +69,27 @@ cribl_stream_alerts_slack_webhook: >-
 # The token of the Nautobot drift report's events; the sender reads the same field.
 cribl_stream_nautobot_drift_hec_token: "{{ bao_apps_secrets.nautobot_drift_hec_token | default('', true) }}"
 
+# The collector reads the Actions runs and pull requests of every organization that tofu-github declares.
+# The environment can add more.
+cribl_stream_github_actions_owners: >-
+  {{ (cribl_stream_github_actions_declared_owners
+      + (lookup('ansible.builtin.env', 'OPENBAO_GITHUB_REPO_CREATE_INSTALLATION_IDS').split(',')
+         | map('trim') | reject('equalto', '') | map('regex_replace', '=.*$', '') | list)) | unique }}
+cribl_stream_github_actions_declared_owners:
+  - dryvist
+  - JacobPEvans
+  - JacobPEvans-ai
+  - jpe-ai-agents
+  - jpe-ansible
+  - jpe-cribl
+  - jpe-nix
+  - jpe-openbao-plugin-secrets
+  - jpe-opentofu
+  - jpe-private
+  - jpe-siem-observability
+  - jpe-splunk
+  - vct-cribl
+
 # --- Traces ---------------------------------------------------------------------
 
 # All hosts use one collector, so that it sees both sides of a service pair.
