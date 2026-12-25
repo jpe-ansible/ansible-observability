@@ -6,6 +6,7 @@ template defaults (trim_blocks on, lstrip_blocks off) and parses the YAML.
 
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -32,6 +33,7 @@ def render(services: list[dict], dashboard_catalog_services: list[dict] | None =
     env = jinja2.Environment(trim_blocks=True, undefined=jinja2.ChainableUndefined)
     env.filters["comment"] = lambda s: f"# {s}"
     env.filters["regex_replace"] = lambda s, pat, rep="": re.sub(pat, rep, s)
+    env.filters.update(combine=lambda a, b: {**a, **b}, to_json=json.dumps)
     text = env.from_string(TEMPLATE.read_text()).render(
         ansible_managed="managed",
         dashboard_catalog_services=dashboard_catalog_services,
