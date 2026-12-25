@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.8.0...v0.9.0) (2026-12-25)
+
+
+### Features
+
+* deploy the home pages and the wall ([#26](https://github.com/jpe-ansible/ansible-observability/issues/26)) ([0418079](https://github.com/jpe-ansible/ansible-observability/commit/0418079e27849d4a399ffad28ceca5c44366c9ff))
+
 ## [0.8.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.7.0...v0.8.0) (2026-12-24)
 
 
