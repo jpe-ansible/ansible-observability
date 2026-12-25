@@ -1,6 +1,10 @@
 ---
 # Both wall repositories release here.
 wall_release_base: https://github.com/dryvist
+# renovate: datasource=github-releases depName=dryvist/homelab-wall
+wall_version: "v0.31.1"
+# renovate: datasource=github-releases depName=dryvist/homelab-wall-feed
+wall_feed_version: "v0.3.0"
 
 # The slides that follow the wall's own pages. A route is a name behind the
 # ingress; the login service lets the wall's screen open exactly these.
