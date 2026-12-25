@@ -37,3 +37,6 @@ openbao_client_version: "2.7.4"
 # Our object storage, by address because names may not resolve yet.
 object_storage_url: >-
   http://{{ tofu_data.containers['s3'].ip }}:{{ tofu_data.constants.service_ports.object_storage_s3 }}
+
+# What the dashboard_catalog role needs from this environment.
+dashboard_catalog_base_domain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
