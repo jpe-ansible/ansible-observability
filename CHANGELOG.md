@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.9.0...v0.10.0) (2026-12-25)
+
+
+### Features
+
+* **cribl_stream:** name the organizations whose Actions data is collected ([#32](https://github.com/jpe-ansible/ansible-observability/issues/32)) ([53e9f0e](https://github.com/jpe-ansible/ansible-observability/commit/53e9f0eda55748b41a03e7197be1e2cc17975ba2))
+
 ## [0.9.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.8.0...v0.9.0) (2026-12-25)
 
 
