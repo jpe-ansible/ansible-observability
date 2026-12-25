@@ -44,6 +44,9 @@
           prometheus_group: [prometheus]
           ntfy_group: [push]
           status_group: [status]
+          homepage_group: [homepage]
+          glance_group: [glance]
+          wall_group: [wall]
           # The watchdog runs on these; their services deploy from other repositories.
           technitium_dns_group: [dns]
           traefik_group: [traefik]

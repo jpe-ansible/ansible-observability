@@ -9,3 +9,7 @@ platform_roles_dir: >-
   {{ lookup('ansible.builtin.first_found',
             files=['ansible_collections/jacobpevans/platform/roles'],
             paths=lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')) }}
+apps_roles_dir: >-
+  {{ lookup('ansible.builtin.first_found',
+            files=['ansible_collections/jacobpevans/apps/roles'],
+            paths=lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')) }}

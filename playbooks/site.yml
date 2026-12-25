@@ -28,6 +28,9 @@
 - name: Deploy ntfy, the status page and the watchdog
   ansible.builtin.import_playbook: notifications.yml
 
+- name: Deploy the home pages and the wall
+  ansible.builtin.import_playbook: home-pages.yml
+
 # Grafana with its dashboards and alerts, and the VictoriaMetrics it reads.
 - name: Configure Grafana
   hosts: grafana_group

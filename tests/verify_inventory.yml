@@ -81,6 +81,91 @@
           - object_storage_url == 'http://192.0.2.19:9000'
           - groups['git_mirror_group'] == ['mirror-a']
 
+- name: Verify what the home pages and the wall read
+  hosts: homepage_group:glance_group:wall_group
+  gather_facts: false
+  tasks:
+    - name: Give the host the published inventory
+      ansible.builtin.set_fact:
+        tofu_data: "{{ hostvars['localhost'].tofu_data }}"
+
+    - name: Load the defaults of the host's role
+      ansible.builtin.include_vars:
+        file: "{{ collections_dir }}/ansible_collections/jacobpevans/apps/roles/{{ role_of_host }}/defaults/main.yml"
+        name: role_defaults
+      vars:
+        collections_dir: "{{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS') | first }}"
+        role_of_host: "{{ {'board-a': 'homepage', 'board-b': 'glance', 'wall-a': 'wall'}[inventory_hostname] }}"
+
+    - name: Require one host for each
+      ansible.builtin.assert:
+        that:
+          - groups['homepage_group'] == ['board-a']
+          - groups['glance_group'] == ['board-b']
+          - groups['wall_group'] == ['wall-a']
+
+    # A renamed default would leave a value here without a reader.
+    - name: Require that the role knows each of our values
+      ansible.builtin.assert:
+        that: item in role_defaults
+      loop: "{{ values[inventory_hostname] }}"
+      vars:
+        values:
+          board-a: []
+          board-b: [glance_llm_profile_enabled, glance_llm_profile_bearer_token]
+          wall-a:
+            - wall_release_base
+            - wall_slides
+            - wall_mc8_pinned_callers
+            - wall_repo_graph_repo
+            - wall_repo_graph_fqdn
+            - wall_repo_graph_auth_url
+            - wall_bao_addr
+            - wall_bao_token
+            - wall_clickhouse_password
+
+    - name: Require the wall's addresses
+      ansible.builtin.assert:
+        that:
+          - wall_repo_graph_fqdn == 'repo-graph.apps.example.test'
+          - wall_repo_graph_auth_url == 'https://authelia.apps.example.test/api/authz/auth-request'
+          - wall_slides | map(attribute='route') | list == ['glance', 'homarr-v2', 'unifi-insights']
+      when: inventory_hostname == 'wall-a'
+
+- name: Verify that Glance stops without its key
+  hosts: glance_group
+  gather_facts: false
+  tasks:
+    - name: Load the key without a secret store
+      block:
+        - name: Run the secrets step
+          ansible.builtin.include_tasks: ../playbooks/tasks/glance_secrets.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Require the stop
+      ansible.builtin.assert:
+        that: stopped_without_secrets | default(false)
+
+- name: Verify that the wall stops without its password
+  hosts: wall_group
+  gather_facts: false
+  tasks:
+    - name: Load the password without a secret store
+      block:
+        - name: Run the secrets step
+          ansible.builtin.include_tasks: ../playbooks/tasks/wall_secrets.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Require the stop
+      ansible.builtin.assert:
+        that: stopped_without_secrets | default(false)
+
 - name: Verify what the Cribl Stream roles read
   hosts: cribl_stream_group
   gather_facts: false
@@ -126,12 +211,12 @@
         that:
           - stopped_without_secrets | default(false)
           - ansible_play_hosts_all == ['prometheus']
-          - scraped | length == 19
+          - scraped | length == 22
           - prometheus_guest_scrape_meta['nix-a'].address == '192.0.2.21'
           - "'nix-a' not in groups['vms']"
           - scraped is superset(['nix-a', 'linux-a', 'gpu-a'])
           - scraped | intersect(['appliance-a', 'image-a', 'windows-a']) | length == 0
-          - cadvisor_scrape_targets == ['192.0.2.11:8080', '192.0.2.33:8080']
+          - cadvisor_scrape_targets | sort == ['192.0.2.11:8080', '192.0.2.33:8080', '192.0.2.35:8080']
           - prometheus_stack_llm_gpu_metrics_guests | map(attribute='address') | list == ['192.0.2.24']
           - prometheus_stack_sql_exporter_db_host == 'postgres-apps.example.test'
       vars:
