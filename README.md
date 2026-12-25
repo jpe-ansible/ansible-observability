@@ -8,6 +8,7 @@ Deploys the monitoring and logging services. This repository holds the playbooks
 | --- | --- | --- |
 | UniFi metrics collector | `jacobpevans.observability.unifi_metrics` | `unifi_metrics` |
 | Grafana and VictoriaMetrics | `jacobpevans.observability.grafana_stack` | `grafana` |
+| Cribl Edge | `dryvist.homelab.cribl_edge` | `cribl_edge` |
 | Cribl Stream | `jacobpevans.observability.cribl_stream` | `cribl_stream` |
 | UniFi poller on the Cribl Stream hosts | `jacobpevans.observability.unpoller` | `unpoller` |
 | Cribl packs | `dryvist.homelab.cribl_packs` | `cribl_packs` |
@@ -50,6 +51,7 @@ A run reads these environment variables:
 - `OPENBAO_APPROLE_APPS_ROLE_ID` and `_SECRET_ID`; for Cribl Stream also those of `LOCAL_LLM`, `NTFY` and `CLICKHOUSE_INGEST`
 - the same pair of `MONITORING` for ntfy, the status page and the watchdog; for ntfy also that of `NTFY`
 - the same pair of `CLICKHOUSE_WALL` for the wall, and `WALL_REPO_GRAPH_REPO` (owner/name) for its repository graph
+- `SPLUNK_HEC_TOKEN`, `HEC_NAMESPACE`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` for Cribl Edge
 - `NETMON_HEC_TOKEN`, only if the event input asks for a token
 - `PROXMOX_SUBDOMAIN`, `SPLUNK_HEC_TOKEN`, `GRAFANA_ALERT_SLACK_BOT_TOKEN`, `GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID` for Grafana
 - `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` for the network names in Cribl Stream

@@ -1,0 +1,15 @@
+---
+# What Cribl Edge and Cribl Stream share.
+
+# homelab-contracts names the version of Cribl and of every pack once.
+cribl_catalog_path: >-
+  {{ lookup('ansible.builtin.first_found',
+            files=['ansible_collections/dryvist/homelab/roles/cribl_edge/files/cribl.json'],
+            paths=lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')) }}
+cribl_catalog: "{{ lookup('ansible.builtin.file', cribl_catalog_path) | from_json }}"
+cribl_version: "{{ cribl_catalog.version }}"
+
+# The hosts have no way to the internet, so the archive and the packs come from
+# our object storage. Edge and Stream use the same archive.
+cribl_tarball_url: "{{ object_storage_url }}/splunk-addons/infra/cribl-{{ cribl_version }}-linux-x64.tgz"
+cribl_packs_object_storage_base_url: "{{ object_storage_url }}/splunk-addons/cribl-packs"
