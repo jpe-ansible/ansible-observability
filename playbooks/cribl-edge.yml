@@ -13,6 +13,26 @@
       ansible.builtin.set_fact:
         tofu_data: "{{ hostvars['localhost'].tofu_data }}"
 
+    - name: Read the keys of the trace stores from OpenBao
+      ansible.builtin.include_role:
+        name: dryvist.homelab.openbao_secrets
+      vars:
+        openbao_secrets_fail_when_unavailable: true
+        openbao_secrets_fail_on_missing_credentials: true
+        openbao_secrets_strict_reads: true
+        openbao_secrets_domains:
+          - name: local-llm
+            paths:
+              - service: langfuse
+                instance: main
+                access: rw
+              - ai/phoenix
+
+    - name: Publish the keys to the hosts
+      ansible.builtin.set_fact:
+        bao_local_llm_secrets: "{{ hostvars['localhost'].openbao_secrets_by_domain['local-llm'] }}"
+      no_log: true
+
 - name: Configure Cribl Edge
   hosts: cribl_edge
   become: true

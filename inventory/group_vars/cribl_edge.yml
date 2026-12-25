@@ -11,12 +11,9 @@ cribl_edge_hec_namespace: >-
   {{ lookup('env', 'HEC_NAMESPACE')
      | default(undef(), true) | mandatory('HEC_NAMESPACE is not set') }}
 
-cribl_edge_langfuse_public_key: >-
-  {{ lookup('env', 'LANGFUSE_PUBLIC_KEY')
-     | default(undef(), true) | mandatory('LANGFUSE_PUBLIC_KEY is not set') }}
-cribl_edge_langfuse_secret_key: >-
-  {{ lookup('env', 'LANGFUSE_SECRET_KEY')
-     | default(undef(), true) | mandatory('LANGFUSE_SECRET_KEY is not set') }}
+cribl_edge_langfuse_public_key: "{{ cribl_langfuse_public_key }}"
+cribl_edge_langfuse_secret_key: "{{ cribl_langfuse_secret_key }}"
+cribl_edge_phoenix_api_key: "{{ cribl_phoenix_api_key }}"
 
 # 1 keeps every access line of the ingress; the role's default keeps one in ten.
 cribl_edge_traefik_success_sample_rate: 1

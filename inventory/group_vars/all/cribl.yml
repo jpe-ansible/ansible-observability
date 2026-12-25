@@ -13,3 +13,22 @@ cribl_version: "{{ cribl_catalog.version }}"
 # our object storage. Edge and Stream use the same archive.
 cribl_tarball_url: "{{ object_storage_url }}/splunk-addons/infra/cribl-{{ cribl_version }}-linux-x64.tgz"
 cribl_packs_object_storage_base_url: "{{ object_storage_url }}/splunk-addons/cribl-packs"
+
+# The keys of the two trace stores; the plays read them from OpenBao.
+# The field names come from the parts of the leaf's name and the kind of key.
+cribl_langfuse_key_leaf:
+  service: langfuse
+  instance: main
+  access: rw
+cribl_langfuse_public_key: >-
+  {{ bao_local_llm_secrets[cribl_langfuse_key_leaf | combine({'kind': 'USERNAME'})
+                           | dryvist.homelab.secret_path('field')]
+     | default(undef(), true) | mandatory('the Langfuse public key is not seeded') }}
+cribl_langfuse_secret_key: >-
+  {{ bao_local_llm_secrets[cribl_langfuse_key_leaf | combine({'kind': 'PASSWORD'})
+                           | dryvist.homelab.secret_path('field')]
+     | default(undef(), true) | mandatory('the Langfuse secret key is not seeded') }}
+
+cribl_phoenix_api_key: >-
+  {{ bao_local_llm_secrets.PHOENIX_INGEST_API_KEY
+     | default(undef(), true) | mandatory('ai/phoenix has no PHOENIX_INGEST_API_KEY') }}

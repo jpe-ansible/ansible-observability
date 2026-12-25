@@ -89,23 +89,9 @@ cribl_stream_otel_collector_url: >-
       ~ '.' ~ tofu_data.domain ~ ':' ~ tofu_data.constants.service_ports.otel_traces_http)
      if cribl_stream_otel_collector_enabled | bool else '' }}
 
-# The field names come from the parts of the leaf's name and the kind of key.
-cribl_stream_langfuse_key_leaf:
-  service: langfuse
-  instance: main
-  access: rw
-cribl_stream_langfuse_public_key: >-
-  {{ bao_local_llm_secrets[cribl_stream_langfuse_key_leaf | combine({'kind': 'USERNAME'})
-                           | dryvist.homelab.secret_path('field')]
-     | default(undef(), true) | mandatory('the Langfuse public key is not seeded') }}
-cribl_stream_langfuse_secret_key: >-
-  {{ bao_local_llm_secrets[cribl_stream_langfuse_key_leaf | combine({'kind': 'PASSWORD'})
-                           | dryvist.homelab.secret_path('field')]
-     | default(undef(), true) | mandatory('the Langfuse secret key is not seeded') }}
-
-cribl_stream_phoenix_api_key: >-
-  {{ bao_local_llm_secrets.PHOENIX_INGEST_API_KEY
-     | default(undef(), true) | mandatory('ai/phoenix has no PHOENIX_INGEST_API_KEY') }}
+cribl_stream_langfuse_public_key: "{{ cribl_langfuse_public_key }}"
+cribl_stream_langfuse_secret_key: "{{ cribl_langfuse_secret_key }}"
+cribl_stream_phoenix_api_key: "{{ cribl_phoenix_api_key }}"
 
 # This user may only insert.
 cribl_stream_clickhouse_password: >-
