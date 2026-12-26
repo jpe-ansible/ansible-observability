@@ -189,7 +189,7 @@
     - name: Require a stop at each of them, one host and the shared archive
       ansible.builtin.assert:
         that:
-          - settings_read.results | selectattr('msg', 'search', 'is not set') | length == 4
+          - settings_read.results | selectattr('msg', 'search', 'is not (set|seeded)') | length == 4
           - ansible_play_hosts_all == ['edge-a']
           - cribl_edge_tarball_url is match('http://192\.0\.2\.19:9000/splunk-addons/infra/cribl-.+-linux-x64\.tgz$')
           - cribl_packs_object_storage_base_url == 'http://192.0.2.19:9000/splunk-addons/cribl-packs'
