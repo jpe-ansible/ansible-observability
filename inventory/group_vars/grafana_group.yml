@@ -24,3 +24,24 @@ grafana_stack_alert_quiet_hours:
           - {start_time: "21:25", end_time: "24:00"}
           - {start_time: "00:00", end_time: "04:45"}
         location: America/New_York
+grafana_stack_openbao_addr: "{{ lookup('env', 'BAO_ADDR') }}"
+grafana_stack_openbao_token: "{{ lookup('env', 'BAO_TOKEN') }}"
+
+# What the grafana_stack role needs from this environment.
+grafana_stack_alert_cribl_hec_url: >-
+  http://syslog.{{ lookup('env', 'PROXMOX_SUBDOMAIN')
+  | default(undef('PROXMOX_SUBDOMAIN is empty'), true)
+  | mandatory('PROXMOX_SUBDOMAIN must be set in the environment')
+  }}:{{ cribl_hec_input_port }}/services/collector/raw?index=ansible&source=grafana-alert&sourcetype=grafana%3Aalert
+grafana_stack_alert_cribl_hec_token: >-
+  {{ lookup('env', 'SPLUNK_HEC_TOKEN')
+     | default(undef('SPLUNK_HEC_TOKEN is empty'), true)
+     | mandatory('SPLUNK_HEC_TOKEN must be set in the environment') }}
+grafana_stack_alert_slack_bot_token: >-
+  {{ lookup('env', 'GRAFANA_ALERT_SLACK_BOT_TOKEN')
+     | default(undef('GRAFANA_ALERT_SLACK_BOT_TOKEN is empty'), true)
+     | mandatory('GRAFANA_ALERT_SLACK_BOT_TOKEN must be set in the environment') }}
+grafana_stack_alert_slack_critical_channel_id: >-
+  {{ lookup('env', 'GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID')
+     | default(undef('GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID is empty'), true)
+     | mandatory('GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID must be set in the environment') }}
