@@ -48,7 +48,8 @@ Cribl Stream restarts when a run changes it. A restart loses no trace file: Crib
 A run reads these environment variables:
 
 - `BAO_ADDR`, `BAO_CACERT`, `BAO_TOKEN`
-- `OPENBAO_APPROLE_APPS_ROLE_ID` and `_SECRET_ID`; for Cribl Edge and Cribl Stream also those of `LOCAL_LLM`, for Stream those of `NTFY` and `CLICKHOUSE_INGEST`
+- `OPENBAO_APPROLE_APPS_ROLE_ID` and `_SECRET_ID`; for Cribl Edge, Cribl Stream and Prometheus also those of `LOCAL_LLM`,
+  for Stream those of `NTFY` and `CLICKHOUSE_INGEST`
 - the same pair of `MONITORING` for ntfy, the status page and the watchdog; for ntfy also that of `NTFY`
 - the same pair of `CLICKHOUSE_WALL` for the wall, and `WALL_REPO_GRAPH_REPO` (owner/name) for its repository graph
 - `SPLUNK_HEC_TOKEN` and `HEC_NAMESPACE` for Cribl Edge
