@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.11.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.10.0...v0.11.0) (2026-12-26)
+
+
+### Features
+
+* **cribl_edge:** deploy Cribl Edge and its packs ([52d44d4](https://github.com/jpe-ansible/ansible-observability/commit/52d44d41e72a4e2f1dac8e687e7d43ea0668815a))
+* **cribl_edge:** deploy Cribl Edge and its packs ([#36](https://github.com/jpe-ansible/ansible-observability/issues/36)) ([52d44d4](https://github.com/jpe-ansible/ansible-observability/commit/52d44d41e72a4e2f1dac8e687e7d43ea0668815a))
+* **cribl-edge:** deploy Cribl Edge and its packs from this repository ([645edf6](https://github.com/jpe-ansible/ansible-observability/commit/645edf69ab319f1afa03be4696ba7ccf1b2dc7fb))
+
+
+### Bug Fixes
+
+* **cribl-edge:** read the trace store keys from OpenBao ([42966d4](https://github.com/jpe-ansible/ansible-observability/commit/42966d4bc9ff640e01e39f575573e64fe75ff949))
+* **tests:** expect each Edge setting to stop with its own message ([b5b5fdd](https://github.com/jpe-ansible/ansible-observability/commit/b5b5fdd2a6c4436c7d8b3f34a5164e7aeb89251f))
+
 ## [0.10.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.9.0...v0.10.0) (2026-12-25)
 
 
