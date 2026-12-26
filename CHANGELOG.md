@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.11.0...v0.12.0) (2026-12-26)
+
+
+### Features
+
+* **prometheus:** scrape the request counts of the shared Mac model ([#38](https://github.com/jpe-ansible/ansible-observability/issues/38)) ([a30b1c6](https://github.com/jpe-ansible/ansible-observability/commit/a30b1c609f50216d031e9026deedd6fcdd1da2fc))
+
 ## [0.11.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.10.0...v0.11.0) (2026-12-26)
 
 
