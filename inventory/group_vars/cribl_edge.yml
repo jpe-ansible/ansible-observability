@@ -1,0 +1,19 @@
+---
+# Our values for the Cribl Edge hosts: dryvist.homelab.cribl_edge and cribl_packs.
+# A setting that is missing stops the run; without it the role would drop an output.
+
+cribl_edge_tarball_url: "{{ cribl_tarball_url }}"
+
+cribl_edge_hec_token: >-
+  {{ lookup('env', 'SPLUNK_HEC_TOKEN')
+     | default(undef(), true) | mandatory('SPLUNK_HEC_TOKEN is not set') }}
+cribl_edge_hec_namespace: >-
+  {{ lookup('env', 'HEC_NAMESPACE')
+     | default(undef(), true) | mandatory('HEC_NAMESPACE is not set') }}
+
+cribl_edge_langfuse_public_key: "{{ cribl_langfuse_public_key }}"
+cribl_edge_langfuse_secret_key: "{{ cribl_langfuse_secret_key }}"
+cribl_edge_phoenix_api_key: "{{ cribl_phoenix_api_key }}"
+
+# 1 keeps every access line of the ingress; the role's default keeps one in ten.
+cribl_edge_traefik_success_sample_rate: 1
