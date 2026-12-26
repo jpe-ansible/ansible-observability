@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.12.0...v0.12.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** take every collection from its source repository ([#40](https://github.com/jpe-ansible/ansible-observability/issues/40)) ([55b37e7](https://github.com/jpe-ansible/ansible-observability/commit/55b37e7ef723c3b85e7fb3e7d78d58aefbec50c5))
+
 ## [0.12.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.11.0...v0.12.0) (2026-12-26)
 
 
