@@ -34,3 +34,16 @@ prometheus_stack_macmon_static_configs: >-
   {%- endfor -%}
   {%- endfor -%}
   {{ configs }}
+
+# The gate on the primary Mac serves the request counts of the model that both Macs share.
+prometheus_stack_omlx_status_static_configs: >-
+  {%- set configs = [] -%}
+  {%- for workstation in prometheus_stack_macmon_workstations.values() -%}
+  {%- if 'mac-primary-serving' in (workstation.roles | default([])) -%}
+  {%- set _ = configs.append({
+    'url': 'https://' ~ workstation.host ~ ':11440/api/status',
+    'labels': {'accelerator': 'mac-cluster'}
+  }) -%}
+  {%- endif -%}
+  {%- endfor -%}
+  {{ configs }}

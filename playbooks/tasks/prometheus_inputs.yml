@@ -21,8 +21,14 @@
           - apps/tracker-metrics
           - path: apps/pve-exporter
             optional: true
+      - name: local-llm
+        paths:
+          - ai/llm
 
+# ai/llm also holds the keys of other services; the host gets only the gate's token.
 - name: Publish the secrets to the host
   ansible.builtin.set_fact:
     bao_apps_secrets: "{{ hostvars['localhost'].openbao_secrets_by_domain['apps'] }}"
+    prometheus_stack_omlx_status_bearer_token: >-
+      {{ hostvars['localhost'].openbao_secrets_by_domain['local-llm'].LLM_LARGE_BEARER_TOKEN }}
   no_log: true

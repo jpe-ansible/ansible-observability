@@ -85,6 +85,17 @@
           Expected two role-labelled macmon scrapes at the default metrics port.
           Rendered: {{ _jobs }}
 
+    - name: Assert the shared model's request counts come from the gate on the primary Mac
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _status | length == 1
+          - _status[0].static_configs | length == 1
+          - _status[0].static_configs[0].targets == ['https://mac-primary.example.invalid:11440/api/status']
+          - _status[0].static_configs[0].labels.accelerator == 'mac-cluster'
+      vars:
+        _status: "{{ _rendered.scrape_configs | selectattr('job_name', 'equalto', 'omlx_status') | list }}"
+
     - name: Drop the secondary Mac workstation from the fixture inventory
       ansible.builtin.set_fact:
         tofu_data: >-
