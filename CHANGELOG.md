@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.13.1...v0.14.0) (2026-12-27)
+
+
+### Features
+
+* **cribl_edge:** use the managed admin password ([#46](https://github.com/jpe-ansible/ansible-observability/issues/46)) ([9d3efe8](https://github.com/jpe-ansible/ansible-observability/commit/9d3efe88714610427d1a7392bc805e87f80c21c8))
+
 ## [0.13.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.13.0...v0.13.1) (2026-12-27)
 
 
