@@ -27,7 +27,9 @@ grafana_stack_alert_quiet_hours:
 
 # What the grafana_stack role needs from this environment.
 grafana_stack_alert_cribl_hec_url: >-
-  http://syslog.{{ ingress_domain }}:{{ cribl_hec_input_port }}/services/collector/raw?index=ansible&source=grafana-alert&sourcetype=grafana%3Aalert
+  {{ 'http://syslog.' ~ ingress_domain ~ ':' ~ cribl_hec_input_port
+     ~ '/services/collector/raw?index=ansible&source=grafana-alert'
+     ~ '&sourcetype=grafana%3Aalert' }}
 grafana_stack_alert_cribl_hec_token: >-
   {{ lookup('env', 'SPLUNK_HEC_TOKEN')
      | default(undef('SPLUNK_HEC_TOKEN is empty'), true)
