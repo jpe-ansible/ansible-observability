@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.14.0...v0.15.0) (2026-12-27)
+
+
+### Features
+
+* **cribl_stream:** add the settings of the GitHub event source ([#48](https://github.com/jpe-ansible/ansible-observability/issues/48)) ([51d512d](https://github.com/jpe-ansible/ansible-observability/commit/51d512d98753f041eb87ed42f33caf48e17b2786))
+
 ## [0.14.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.13.1...v0.14.0) (2026-12-27)
 
 
