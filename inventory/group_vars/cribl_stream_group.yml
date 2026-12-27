@@ -58,6 +58,9 @@ cribl_stream_alerts_slack_webhook: >-
 # The token of the Nautobot drift report's events; the sender reads the same field.
 cribl_stream_nautobot_drift_hec_token: "{{ bao_apps_secrets.nautobot_drift_hec_token | default('', true) }}"
 
+# Set only while the senders change to a new shared token.
+cribl_stream_splunk_hec_second_token: "{{ lookup('env', 'SPLUNK_HEC_TOKEN_SECOND') | default('', true) }}"
+
 cribl_stream_github_events_enabled: false
 cribl_stream_github_events_queue_url: >-
   {{ bao_apps_secrets.queue_url
