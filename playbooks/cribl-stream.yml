@@ -14,8 +14,26 @@
     - name: Load the inventory and the secrets
       ansible.builtin.import_tasks: tasks/cribl_stream_inputs.yml
 
-- name: Configure Cribl Stream
-  hosts: cribl_stream_group
+# One node restarts at a time. Two plays rather than `serial`, because the role
+# reads its render files from the first host of the play.
+- name: Configure Cribl Stream on the first node
+  hosts: cribl_stream_group[0]
+  become: true
+  gather_facts: true
+  any_errors_fatal: true
+  tags:
+    - cribl_stream
+  roles:
+    - role: jacobpevans.observability.cribl_stream
+  post_tasks:
+    - name: Wait until the first node takes data again
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: "{{ cribl_stream_otel_port | trim | int }}"
+        timeout: 180
+
+- name: Configure Cribl Stream on the other nodes
+  hosts: cribl_stream_group[1:]
   become: true
   gather_facts: true
   tags:
