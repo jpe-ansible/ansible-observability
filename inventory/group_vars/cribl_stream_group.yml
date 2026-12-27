@@ -50,11 +50,6 @@ cribl_stream_prometheus_rw_url: >-
 
 # --- Events ---------------------------------------------------------------------
 
-# Alert events go from the event input straight to the shared alert webhook.
-cribl_stream_alerts_slack_webhook: >-
-  {{ bao_ntfy_secrets[platform_alerts_slack_webhook_key]
-     | default(undef(), true) | mandatory('the shared alert webhook is not seeded') }}
-
 # The token of the Nautobot drift report's events; the sender reads the same field.
 cribl_stream_nautobot_drift_hec_token: "{{ bao_apps_secrets.nautobot_drift_hec_token | default('', true) }}"
 
