@@ -28,8 +28,8 @@
   tasks:
     - name: Require the proxy for the downloads
       ansible.builtin.assert:
-        that: cribl_dispensary_proxy | length > 0
-        fail_msg: Set CRIBL_DISPENSARY_PROXY. The packs are never downloaded without a proxy.
+        that: cribl_dispensary_proxy is match('^https?://')
+        fail_msg: Set CRIBL_DISPENSARY_PROXY to the address of an HTTP proxy, with http:// or https://.
 
     - name: Create a temporary directory
       ansible.builtin.tempfile:
@@ -60,13 +60,15 @@
           check_mode: false
 
         - name: Check that every catalog key is a plain pack path
+          vars:
+            cribl_dispensary_odd_keys: >-
+              {{ cribl_dispensary_catalog.json | map(attribute='Key')
+                 | reject('match', '^dl(/[A-Za-z0-9_][A-Za-z0-9._+-]*){3}[.]crbl$') }}
           ansible.builtin.assert:
             that:
               - cribl_dispensary_catalog.json | length > 0
-              - >-
-                cribl_dispensary_catalog.json | map(attribute='Key')
-                | reject('match', '^dl(/[A-Za-z0-9_][A-Za-z0-9._+-]*){3}[.]crbl$')
-                | length == 0
+              - cribl_dispensary_odd_keys | length == 0
+            fail_msg: "The catalog is empty or has keys that are no pack path: {{ cribl_dispensary_odd_keys }}"
             quiet: true
 
         - name: List the packs in the object store
