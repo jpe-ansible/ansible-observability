@@ -58,6 +58,24 @@ cribl_stream_alerts_slack_webhook: >-
 # The token of the Nautobot drift report's events; the sender reads the same field.
 cribl_stream_nautobot_drift_hec_token: "{{ bao_apps_secrets.nautobot_drift_hec_token | default('', true) }}"
 
+cribl_stream_github_events_enabled: false
+cribl_stream_github_events_queue_url: >-
+  {{ bao_apps_secrets.queue_url
+     | default(undef(), true) | mandatory('apps/github-events has no queue_url')
+     if cribl_stream_github_events_enabled | bool else '' }}
+cribl_stream_github_events_dispatch_repository: >-
+  {{ lookup('ansible.builtin.env', 'OPENBAO_GITHUB_PR_RECONCILE_REPOSITORY') | trim
+     | default(undef(), true) | mandatory('OPENBAO_GITHUB_PR_RECONCILE_REPOSITORY is not set')
+     if cribl_stream_github_events_enabled | bool else '' }}
+cribl_stream_github_events_openbao_role_id: >-
+  {{ lookup('ansible.builtin.env', 'OPENBAO_APPROLE_CRIBL_GITHUB_EVENTS_ROLE_ID') | trim
+     | default(undef(), true) | mandatory('OPENBAO_APPROLE_CRIBL_GITHUB_EVENTS_ROLE_ID is not set')
+     if cribl_stream_github_events_enabled | bool else '' }}
+cribl_stream_github_events_openbao_secret_id: >-
+  {{ lookup('ansible.builtin.env', 'OPENBAO_APPROLE_CRIBL_GITHUB_EVENTS_SECRET_ID') | trim
+     | default(undef(), true) | mandatory('OPENBAO_APPROLE_CRIBL_GITHUB_EVENTS_SECRET_ID is not set')
+     if cribl_stream_github_events_enabled | bool else '' }}
+
 # The collector reads the Actions runs and pull requests of these organizations. The environment can add more.
 cribl_stream_github_actions_owners: >-
   {{ (cribl_stream_github_actions_declared_owners

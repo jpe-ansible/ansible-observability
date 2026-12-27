@@ -58,6 +58,17 @@
       vars:
         cribl_stream_otel_collector_enabled: false
 
+    - name: Assert a switched-off GitHub event source needs no queue or login
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - cribl_stream_github_events_queue_url == ''
+          - cribl_stream_github_events_dispatch_repository == ''
+          - cribl_stream_github_events_openbao_role_id == ''
+          - cribl_stream_github_events_openbao_secret_id == ''
+      vars:
+        cribl_stream_github_events_enabled: false
+
     - name: Assert the guest filter keeps the state of systemd units and no other systemd metric
       ansible.builtin.assert:
         quiet: true

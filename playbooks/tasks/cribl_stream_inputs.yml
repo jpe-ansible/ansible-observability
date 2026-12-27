@@ -21,6 +21,9 @@
           - apps/nautobot
           - apps/cribl-stream
           - apps/unpoller
+          - mount: config
+            path: apps/github-events
+            enabled: "{{ cribl_stream_github_events_enabled | bool }}"
       - name: trace_archive_b2
         credential_domain: apps
         paths:
@@ -59,4 +62,5 @@
       - bmc_cribl_username
       - bmc_cribl_password
       - nautobot_drift_hec_token
+      - queue_url
   no_log: true
