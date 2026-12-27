@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.12.1...v0.13.0) (2026-12-27)
+
+
+### Features
+
+* **inventory:** hold the values that the collection roles read from the environment ([#35](https://github.com/jpe-ansible/ansible-observability/issues/35)) ([3767d48](https://github.com/jpe-ansible/ansible-observability/commit/3767d4883d528d763a7c840933cedb038ec55c21))
+
 ## [0.12.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.12.0...v0.12.1) (2026-12-26)
 
 
