@@ -4,6 +4,10 @@
 
 cribl_edge_tarball_url: "{{ cribl_tarball_url }}"
 
+cribl_edge_admin_password: >-
+  {{ bao_apps_secrets.cribl_admin_password
+     | default(undef(), true) | mandatory('apps/cribl-stream has no cribl_admin_password') }}
+
 cribl_edge_hec_token: >-
   {{ lookup('env', 'SPLUNK_HEC_TOKEN')
      | default(undef(), true) | mandatory('SPLUNK_HEC_TOKEN is not set') }}

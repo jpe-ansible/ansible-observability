@@ -13,7 +13,7 @@
       ansible.builtin.set_fact:
         tofu_data: "{{ hostvars['localhost'].tofu_data }}"
 
-    - name: Read the keys of the trace stores from OpenBao
+    - name: Read the admin password and the keys of the trace stores from OpenBao
       ansible.builtin.include_role:
         name: dryvist.homelab.openbao_secrets
       vars:
@@ -21,6 +21,9 @@
         openbao_secrets_fail_on_missing_credentials: true
         openbao_secrets_strict_reads: true
         openbao_secrets_domains:
+          - name: apps
+            paths:
+              - apps/cribl-stream
           - name: local-llm
             paths:
               - service: langfuse
@@ -28,8 +31,12 @@
                 access: rw
               - ai/phoenix
 
-    - name: Publish the keys to the hosts
+    # The path also holds secrets of Cribl Stream; the hosts get only the admin password.
+    - name: Publish the secrets to the hosts
       ansible.builtin.set_fact:
+        bao_apps_secrets:
+          cribl_admin_password: >-
+            {{ hostvars['localhost'].openbao_secrets_by_domain['apps'].cribl_admin_password | default('') }}
         bao_local_llm_secrets: "{{ hostvars['localhost'].openbao_secrets_by_domain['local-llm'] }}"
       no_log: true
 
