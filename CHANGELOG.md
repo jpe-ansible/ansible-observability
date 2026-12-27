@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.16.0...v0.16.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **cribl_stream:** drop the unused chat webhook setting ([#54](https://github.com/jpe-ansible/ansible-observability/issues/54)) ([02ee753](https://github.com/jpe-ansible/ansible-observability/commit/02ee753a92506c01a9bc0857bb226555a5bbc15f))
+
 ## [0.16.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.15.0...v0.16.0) (2026-12-27)
 
 
