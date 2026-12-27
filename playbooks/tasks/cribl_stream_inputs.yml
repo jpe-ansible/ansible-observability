@@ -29,10 +29,6 @@
         paths:
           - mount: secrets-external
             path: backblaze/jpe-homelab-llm-traces/rw
-      - name: ntfy
-        paths:
-          - mount: ext-notify
-            path: slack/webhooks/rw
       - name: local-llm
         paths:
           - service: langfuse
@@ -48,9 +44,6 @@
   ansible.builtin.set_fact:
     bao_apps_secrets: "{{ secrets['apps'] | dict2items | selectattr('key', 'in', own_fields) | items2dict }}"
     bao_trace_archive_b2_secrets: "{{ secrets['trace_archive_b2'] }}"
-    bao_ntfy_secrets: >-
-      {{ secrets['ntfy'] | dict2items
-         | selectattr('key', 'equalto', platform_alerts_slack_webhook_key) | items2dict }}
     bao_local_llm_secrets: "{{ secrets['local-llm'] }}"
     bao_clickhouse_ingest_secrets: "{{ secrets['clickhouse-ingest'] }}"
   vars:
