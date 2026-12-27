@@ -2,3 +2,7 @@
 # The tile with the router's model profile. Its key comes from
 # playbooks/tasks/glance_secrets.yml.
 glance_llm_profile_enabled: true
+
+# What the glance role needs from this environment.
+glance_llm_profile_bearer_token: >-
+  {{ lookup('env', 'GLANCE_LLM_PROFILE_BEARER_TOKEN') | default('', true) }}

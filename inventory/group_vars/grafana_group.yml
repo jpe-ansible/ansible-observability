@@ -24,3 +24,21 @@ grafana_stack_alert_quiet_hours:
           - {start_time: "21:25", end_time: "24:00"}
           - {start_time: "00:00", end_time: "04:45"}
         location: America/New_York
+
+# What the grafana_stack role needs from this environment.
+grafana_stack_alert_cribl_hec_url: >-
+  {{ 'http://syslog.' ~ ingress_domain ~ ':' ~ cribl_hec_input_port
+     ~ '/services/collector/raw?index=ansible&source=grafana-alert'
+     ~ '&sourcetype=grafana%3Aalert' }}
+grafana_stack_alert_cribl_hec_token: >-
+  {{ lookup('env', 'SPLUNK_HEC_TOKEN')
+     | default(undef('SPLUNK_HEC_TOKEN is empty'), true)
+     | mandatory('SPLUNK_HEC_TOKEN must be set in the environment') }}
+grafana_stack_alert_slack_bot_token: >-
+  {{ lookup('env', 'GRAFANA_ALERT_SLACK_BOT_TOKEN')
+     | default(undef('GRAFANA_ALERT_SLACK_BOT_TOKEN is empty'), true)
+     | mandatory('GRAFANA_ALERT_SLACK_BOT_TOKEN must be set in the environment') }}
+grafana_stack_alert_slack_critical_channel_id: >-
+  {{ lookup('env', 'GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID')
+     | default(undef('GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID is empty'), true)
+     | mandatory('GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID must be set in the environment') }}

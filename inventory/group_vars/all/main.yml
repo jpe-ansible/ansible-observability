@@ -3,7 +3,11 @@
 cribl_hec_input_port: "{{ hostvars['localhost']['tofu_data']['constants']['service_ports']['splunk_hec'] }}"
 
 # The zone of every name behind the ingress, not the zone of the guests' own names.
-ingress_domain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
+ingress_domain: >-
+  {{ lookup('env', 'PROXMOX_SUBDOMAIN')
+  | default(undef('PROXMOX_SUBDOMAIN is empty'), true)
+  | mandatory('PROXMOX_SUBDOMAIN must be set in the environment')
+  }}
 
 # Splunk's event input behind the ingress. It has a name of its own there.
 splunk_hec_base_url: "https://splunk-hec.{{ ingress_domain }}"
@@ -37,3 +41,6 @@ openbao_client_version: "2.7.4"
 # Our object storage, by address because names may not resolve yet.
 object_storage_url: >-
   http://{{ tofu_data.containers['s3'].ip }}:{{ tofu_data.constants.service_ports.object_storage_s3 }}
+
+# What the dashboard_catalog role needs from this environment.
+dashboard_catalog_base_domain: "{{ ingress_domain }}"
