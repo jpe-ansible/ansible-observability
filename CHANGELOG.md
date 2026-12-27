@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.15.0...v0.16.0) (2026-12-27)
+
+
+### Features
+
+* **cribl_stream:** read an optional second shared HEC token ([#50](https://github.com/jpe-ansible/ansible-observability/issues/50)) ([841e081](https://github.com/jpe-ansible/ansible-observability/commit/841e081d355c577eb11e3cf47418c72d75dad7af))
+
 ## [0.15.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.14.0...v0.15.0) (2026-12-27)
 
 
