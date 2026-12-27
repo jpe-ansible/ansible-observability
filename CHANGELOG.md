@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.13.0...v0.13.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **cribl-stream:** restart one node at a time ([#44](https://github.com/jpe-ansible/ansible-observability/issues/44)) ([7d4962e](https://github.com/jpe-ansible/ansible-observability/commit/7d4962e9195c97905b01865b47c4bd2d9b7ba7e0))
+
 ## [0.13.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.12.1...v0.13.0) (2026-12-27)
 
 
