@@ -40,6 +40,7 @@
         inventory_resolve_container_groups:
           unifi_metrics_group: [unifi_metrics]
           grafana_group: [grafana]
+          cribl_edge: [cribl, edge]
           cribl_stream_group: [cribl, stream]
           prometheus_group: [prometheus]
           ntfy_group: [push]
@@ -52,8 +53,6 @@
           traefik_group: [traefik]
           haproxy_group: [haproxy]
           openbao_group: [openbao]
-          # The collectors send their events to these; no play here changes them.
-          cribl_edge: [cribl, edge]
 
     - name: Add the virtual machines with a watchdog
       ansible.builtin.include_role:

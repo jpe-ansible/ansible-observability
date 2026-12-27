@@ -1,0 +1,52 @@
+---
+# Cribl Edge and its packs. site.yml loads the inventory first.
+
+- name: Load what the Cribl Edge hosts need
+  hosts: cribl_edge
+  gather_facts: false
+  tags:
+    - cribl_edge
+    - cribl_packs
+  tasks:
+    # A value that goes through hostvars twice does not resolve, so this is a fact.
+    - name: Give the hosts the published inventory
+      ansible.builtin.set_fact:
+        tofu_data: "{{ hostvars['localhost'].tofu_data }}"
+
+    - name: Read the keys of the trace stores from OpenBao
+      ansible.builtin.include_role:
+        name: dryvist.homelab.openbao_secrets
+      vars:
+        openbao_secrets_fail_when_unavailable: true
+        openbao_secrets_fail_on_missing_credentials: true
+        openbao_secrets_strict_reads: true
+        openbao_secrets_domains:
+          - name: local-llm
+            paths:
+              - service: langfuse
+                instance: main
+                access: rw
+              - ai/phoenix
+
+    - name: Publish the keys to the hosts
+      ansible.builtin.set_fact:
+        bao_local_llm_secrets: "{{ hostvars['localhost'].openbao_secrets_by_domain['local-llm'] }}"
+      no_log: true
+
+- name: Configure Cribl Edge
+  hosts: cribl_edge
+  become: true
+  gather_facts: true
+  tags:
+    - cribl_edge
+  roles:
+    - role: dryvist.homelab.cribl_edge
+
+- name: Install the packs of Cribl Edge
+  hosts: cribl_edge
+  become: true
+  gather_facts: false
+  tags:
+    - cribl_packs
+  roles:
+    - role: dryvist.homelab.cribl_packs

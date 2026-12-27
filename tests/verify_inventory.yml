@@ -166,6 +166,34 @@
       ansible.builtin.assert:
         that: stopped_without_secrets | default(false)
 
+- name: Verify what the Cribl Edge roles read
+  hosts: cribl_edge
+  gather_facts: false
+  tasks:
+    - name: Give the host the published inventory
+      ansible.builtin.set_fact:
+        tofu_data: "{{ hostvars['localhost'].tofu_data }}"
+
+    - name: Read each setting that this check leaves out
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.vars', item) | length > 0
+        quiet: true
+      loop:
+        - cribl_edge_hec_token
+        - cribl_edge_hec_namespace
+        - cribl_edge_langfuse_public_key
+        - cribl_edge_langfuse_secret_key
+      register: settings_read
+      ignore_errors: true
+
+    - name: Require a stop at each of them, one host and the shared archive
+      ansible.builtin.assert:
+        that:
+          - settings_read.results | selectattr('msg', 'search', 'is not (set|seeded)') | length == 4
+          - ansible_play_hosts_all == ['edge-a']
+          - cribl_edge_tarball_url is match('http://192\.0\.2\.19:9000/splunk-addons/infra/cribl-.+-linux-x64\.tgz$')
+          - cribl_packs_object_storage_base_url == 'http://192.0.2.19:9000/splunk-addons/cribl-packs'
+
 - name: Verify what the Cribl Stream roles read
   hosts: cribl_stream_group
   gather_facts: false

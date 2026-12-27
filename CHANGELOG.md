@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.12.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.12.0...v0.12.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** take every collection from its source repository ([#40](https://github.com/jpe-ansible/ansible-observability/issues/40)) ([55b37e7](https://github.com/jpe-ansible/ansible-observability/commit/55b37e7ef723c3b85e7fb3e7d78d58aefbec50c5))
+
+## [0.12.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.11.0...v0.12.0) (2026-12-26)
+
+
+### Features
+
+* **prometheus:** scrape the request counts of the shared Mac model ([#38](https://github.com/jpe-ansible/ansible-observability/issues/38)) ([a30b1c6](https://github.com/jpe-ansible/ansible-observability/commit/a30b1c609f50216d031e9026deedd6fcdd1da2fc))
+
+## [0.11.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.10.0...v0.11.0) (2026-12-26)
+
+
+### Features
+
+* **cribl_edge:** deploy Cribl Edge and its packs ([52d44d4](https://github.com/jpe-ansible/ansible-observability/commit/52d44d41e72a4e2f1dac8e687e7d43ea0668815a))
+* **cribl_edge:** deploy Cribl Edge and its packs ([#36](https://github.com/jpe-ansible/ansible-observability/issues/36)) ([52d44d4](https://github.com/jpe-ansible/ansible-observability/commit/52d44d41e72a4e2f1dac8e687e7d43ea0668815a))
+* **cribl-edge:** deploy Cribl Edge and its packs from this repository ([645edf6](https://github.com/jpe-ansible/ansible-observability/commit/645edf69ab319f1afa03be4696ba7ccf1b2dc7fb))
+
+
+### Bug Fixes
+
+* **cribl-edge:** read the trace store keys from OpenBao ([42966d4](https://github.com/jpe-ansible/ansible-observability/commit/42966d4bc9ff640e01e39f575573e64fe75ff949))
+* **tests:** expect each Edge setting to stop with its own message ([b5b5fdd](https://github.com/jpe-ansible/ansible-observability/commit/b5b5fdd2a6c4436c7d8b3f34a5164e7aeb89251f))
+
 ## [0.10.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.9.0...v0.10.0) (2026-12-25)
 
 

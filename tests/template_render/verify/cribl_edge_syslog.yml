@@ -1,0 +1,188 @@
+---
+- name: Render and verify the cribl_edge syslog pipeline (unifi fw split)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    ansible_become: false
+    _fixture_dir: "{{ render_tmp }}"
+    # cribl_edge ships in the dryvist.homelab collection (homelab-contracts),
+    # not in this repo's roles/. Resolve its role dir under whichever
+    # configured collections path the install landed in, so the test works
+    # against a default ~/.ansible install and an explicit
+    # ANSIBLE_COLLECTIONS_PATH alike.
+    _template_dir: >-
+      {{ lookup('ansible.builtin.first_found',
+                files=['templates'],
+                paths=(lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')
+                       | map('regex_replace', '$',
+                             '/ansible_collections/dryvist/homelab/roles/cribl_edge')
+                       | list)) }}
+    _role_dir: "{{ _template_dir | dirname }}"
+
+  tasks:
+    # Load the role's REAL defaults instead of hand-mirroring a
+    # subset of it. This is the whole point of this test: any var a template
+    # references that has a role default (including one added after this
+    # test was written) is now supplied automatically -- nothing here can go
+    # stale against the collection the way the hand-copied unifi_fw_match
+    # regex once did (it silently drifted from the real default for months).
+    - name: Load the cribl_edge role's real defaults
+      ansible.builtin.include_vars:
+        dir: "{{ _role_dir }}/defaults/main"
+
+    # Override only what this scenario deliberately controls: either the
+    # test's own scenario content (a reduced, deterministic subset chosen to
+    # exercise specific branches), or a fixture for an upstream tofu/env
+    # input a real default derives from, shaped like the real source.
+    - name: Set this scenario's deliberate overrides
+      ansible.builtin.set_fact:
+        # Reduced syslog family map: exercises the unifi firewall/IPS split
+        # and the os-family hardware reclassify without the full tofu
+        # syslog_port_map. cribl_edge_syslog_port_mappings derives from this
+        # via the role's own formula -- no need to also hand-copy that.
+        cribl_edge_syslog_routing:
+          unifi: { standard: 514, high: 1514, index: unifi, sourcetype: "ubiquiti:unifi" }
+          linux: { standard: 517, high: 1517, index: os, sourcetype: syslog }
+        # Non-empty so the per-index outputs + os router render (the branch
+        # every assertion below targets).
+        cribl_edge_hec_namespace: "12345678-1234-5678-1234-567812345678"
+        # Reduced index list: every index the assertions below reference is
+        # still present; keeps the per-index-output render small.
+        cribl_edge_per_index_indexes: [unifi, firewall, os, netmon, hardware]
+        # os catch-all decomposition off: the os-router assertions below
+        # assume exactly two rules (hardware, then the plain catch-all) --
+        # decomposition by host is a different scenario, exercised elsewhere.
+        cribl_edge_os_host_routing: {}
+        # Off: exercises the "no langfuse" branch, so this scenario needs no
+        # PROXMOX_SUBDOMAIN/tofu_data-derived langfuse/otel inputs either.
+        cribl_edge_langfuse_public_key: ""
+        # Off: exercises the "no netmon auth token" branch.
+        cribl_edge_hec_input_token: ""
+        # cribl_edge_stream_s2s_metrics_port is tofu-derived in the role
+        # (hostvars['localhost']['tofu_data']...); this placeholder port has the
+        # shape the real source produces. Not asserted on below.
+        cribl_edge_stream_s2s_metrics_port: 10301
+        # cribl_edge_stream_s2s_metrics_host, cribl_edge_hec_url and
+        # cribl_edge_hec_token are left to the role's real defaults: they
+        # derive from PROXMOX_SUBDOMAIN (set by
+        # tests/test_template_render.py) and SPLUNK_HEC_TOKEN (unset -> empty string,
+        # no mandatory() on that one) respectively -- the upstream inputs
+        # this suite already supplies, per the pattern above.
+
+    - name: Render the edge syslog pipeline to /tmp
+      ansible.builtin.template:
+        src: "{{ _template_dir }}/pipelines/syslog/conf.yml.j2"
+        dest: "{{ _fixture_dir }}/test_cribl_edge_syslog_pipeline.yml"
+        mode: "0644"
+
+    - name: Read the rendered edge syslog pipeline
+      ansible.builtin.slurp:
+        src: "{{ _fixture_dir }}/test_cribl_edge_syslog_pipeline.yml"
+      register: _edge_syslog_raw
+
+    - name: Decode and parse the rendered edge syslog pipeline
+      ansible.builtin.set_fact:
+        _edge_syslog: "{{ _edge_syslog_raw.content | b64decode }}"
+        _edge_syslog_yaml: "{{ _edge_syslog_raw.content | b64decode | from_yaml }}"
+
+    - name: Extract the rendered index/sourcetype expressions
+      ansible.builtin.set_fact:
+        _edge_index_expr: >-
+          {{ (_edge_syslog_yaml.functions | first).conf.add
+             | selectattr('name', 'equalto', 'index') | map(attribute='value') | first }}
+        _edge_sourcetype_expr: >-
+          {{ (_edge_syslog_yaml.functions | first).conf.add
+             | selectattr('name', 'equalto', 'sourcetype') | map(attribute='value') | first }}
+
+    - name: Assert the unifi firewall/IPS split branch precedes the plain unifi branch
+      ansible.builtin.assert:
+        that:
+          # The fw branch tests _raw against the match pattern on the unifi port.
+          - "\".test(_raw) ? 'firewall' :\" in _edge_index_expr"
+          - "\".test(_raw) ? 'ubiquiti:firewall' :\" in _edge_sourcetype_expr"
+          # Ternary chains evaluate in order — the fw branch MUST come first,
+          # otherwise the plain unifi branch swallows every gateway line.
+          - "_edge_index_expr.index(\".test(_raw) ? 'firewall'\") < _edge_index_expr.index(\"? 'unifi'\")"
+          # Non-unifi families are untouched (single plain branch each).
+          - "\"__inputId.includes('1517') ? 'os' :\" in _edge_index_expr"
+          - "_edge_index_expr.count('.test(_raw)') == 1"
+        fail_msg: >-
+          The unifi firewall/IPS split did not render before the plain unifi
+          branch (or leaked into other families): {{ _edge_index_expr }}
+
+    - name: Assert the hardware reclassify eval renders (os-scoped, sets index=hardware)
+      ansible.builtin.assert:
+        that:
+          # A dedicated eval, scoped to index=='os' and excluding Proxmox task
+          # logs, matches the hardware signatures on _raw and overrides
+          # index -> 'hardware'.
+          - "\"index == 'os' && !_raw.includes(' pve-task: ') && /\" in _edge_syslog"
+          - "'smartd' in _edge_syslog"
+          - "\"value: \\\"'hardware'\\\"\" in _edge_syslog"
+        fail_msg: >-
+          The hardware reclassify eval (index==os && hardware_match ->
+          index=hardware) did not render into the syslog pipeline:
+          {{ _edge_syslog }}
+
+    # The reclassify only moves os -> hardware if the OUTPUT follows: the os
+    # families pin an output router that reads the stamped index and ships
+    # index=hardware to the dedicated hardware HEC output. Render outputs +
+    # inputs and prove that wiring, mirroring the unifi assertion above.
+    - name: Render the edge outputs + inputs to /tmp
+      ansible.builtin.template:
+        src: "{{ _template_dir }}/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        mode: "0644"
+      loop:
+        - { src: outputs.yml.j2, dest: "{{ _fixture_dir }}/test_cribl_edge_outputs.yml" }
+        - { src: inputs.yml.j2, dest: "{{ _fixture_dir }}/test_cribl_edge_inputs.yml" }
+
+    - name: Read + parse the rendered outputs + inputs
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      register: _edge_oi_raw
+      loop:
+        - "{{ _fixture_dir }}/test_cribl_edge_outputs.yml"
+        - "{{ _fixture_dir }}/test_cribl_edge_inputs.yml"
+
+    - name: Decode the rendered outputs + inputs
+      ansible.builtin.set_fact:
+        _edge_outputs: "{{ _edge_oi_raw.results[0].content | b64decode | from_yaml }}"
+        _edge_inputs: "{{ _edge_oi_raw.results[1].content | b64decode | from_yaml }}"
+
+    - name: Assert the os router ships index=hardware to the hardware HEC output
+      ansible.builtin.assert:
+        that:
+          # Dedicated hardware HEC output exists (one index = one HEC).
+          - "'splunk_hec_hardware' in _edge_outputs.outputs"
+          # The os router keys on the stamped index and routes hardware first.
+          - "_edge_outputs.outputs.splunk_hec_os_router.type == 'router'"
+          - "_edge_outputs.outputs.splunk_hec_os_router.rules[0].filter == \"index=='hardware'\""
+          - "_edge_outputs.outputs.splunk_hec_os_router.rules[0].output == 'splunk_hec_hardware'"
+          - "_edge_outputs.outputs.splunk_hec_os_router.rules[0].final"
+          - "_edge_outputs.outputs.splunk_hec_os_router.rules[1].output == 'splunk_hec_os'"
+        fail_msg: >-
+          The os output router did not route index=hardware to
+          splunk_hec_hardware: {{ _edge_outputs.outputs.splunk_hec_os_router | default('MISSING') }}
+
+    - name: Assert the os-family input pins the router; other families pin their own output
+      ansible.builtin.assert:
+        that:
+          - "_edge_inputs.inputs.in_syslog_1517.connections[0].output == 'splunk_hec_os_router'"
+          - "_edge_inputs.inputs.in_syslog_1514.connections[0].output == 'splunk_hec_unifi'"
+        fail_msg: >-
+          The os-family syslog input did not pin splunk_hec_os_router (or the
+          unifi family was wrongly rerouted).
+
+    - name: Cribl Edge syslog pipeline rendering PASSED
+      ansible.builtin.debug:
+        msg: |
+          cribl_edge syslog pipeline assertions passed:
+          - unifi fw/IPS split branch (regex on _raw) renders BEFORE the plain
+            unifi branch, stamping index=firewall sourcetype=ubiquiti:firewall
+          - other families keep their single plain branch
+          - hardware reclassify eval (os-scoped) overrides index=hardware, and
+            the os router ships index=hardware to splunk_hec_hardware while the
+            os-family input pins that router
