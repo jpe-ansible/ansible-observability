@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.17.1...v0.18.0) (2026-12-28)
+
+
+### Features
+
+* **grafana:** send usage reset notices to the AI news channel ([#61](https://github.com/jpe-ansible/ansible-observability/issues/61)) ([ca8517b](https://github.com/jpe-ansible/ansible-observability/commit/ca8517ba0fdca5043eaa1742f40af9a4515498e4))
+
 ## [0.17.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.17.0...v0.17.1) (2026-12-28)
 
 
