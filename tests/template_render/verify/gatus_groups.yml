@@ -93,12 +93,12 @@
         sso: true
         url: "https://plex.example.test"
         probe_url: "http://192.0.2.6:32400"
-      - name: sonarr-api
-        title: Sonarr API
+      - name: media-catalog-api
+        title: Media Catalog API
         group: media_svc
         ui: false
         sso: true
-        url: "https://sonarr.example.test/api"
+        url: "https://media-catalog.example.test/api"
         probe_url: ""
       - name: litellm
         title: LiteLLM
@@ -210,7 +210,7 @@
       ansible.builtin.assert:
         that:
           - (_gatus.endpoints | selectattr('name', 'eq', 'plex') | first).group == 'Media · UI'
-          - (_gatus.endpoints | selectattr('name', 'eq', 'sonarr-api') | first).group == 'Media · API'
+          - (_gatus.endpoints | selectattr('name', 'eq', 'media-catalog-api') | first).group == 'Media · API'
           - (_gatus.endpoints | selectattr('name', 'eq', 'litellm') | first).group == 'AI · API'
         fail_msg: >-
           Catalog endpoints must group as "<dashboard_catalog_group_titles
