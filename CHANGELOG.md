@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.17.0...v0.17.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* private application names out in status fixture ([#58](https://github.com/jpe-ansible/ansible-observability/issues/58)) ([b2cef16](https://github.com/jpe-ansible/ansible-observability/commit/b2cef16f693e6c3fb6310aa1576a345dd66c4dd1))
+
 ## [0.17.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.16.1...v0.17.0) (2026-12-28)
 
 
