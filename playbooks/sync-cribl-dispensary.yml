@@ -22,14 +22,29 @@
   module_defaults:
     group/amazon.aws.aws:
       endpoint_url: "{{ object_storage_url }}"
-      access_key: "{{ lookup('ansible.builtin.env', 'OBJECT_STORAGE_ROOT_USER') }}"
-      secret_key: "{{ lookup('ansible.builtin.env', 'OBJECT_STORAGE_ROOT_PASSWORD') }}"
+      access_key: "{{ openbao_secrets_by_domain['splunk_addons_s3'].AWS_ACCESS_KEY_ID }}"
+      secret_key: "{{ openbao_secrets_by_domain['splunk_addons_s3'].AWS_SECRET_ACCESS_KEY }}"
       region: us-east-1
   tasks:
     - name: Require the proxy for the downloads
       ansible.builtin.assert:
         that: cribl_dispensary_proxy is match('^https?://')
         fail_msg: Set CRIBL_DISPENSARY_PROXY to the address of an HTTP proxy, with http:// or https://.
+
+    - name: Read the key of the bucket from OpenBao
+      ansible.builtin.include_role:
+        name: dryvist.homelab.openbao_secrets
+      vars:
+        openbao_secrets_fail_when_unavailable: true
+        openbao_secrets_fail_on_missing_credentials: true
+        openbao_secrets_strict_reads: true
+        openbao_secrets_domains:
+          - name: splunk_addons_s3
+            credential_domain: semaphore
+            paths:
+              - service: rustfs
+                instance: "{{ cribl_dispensary_bucket }}"
+                access: rw
 
     - name: Create a temporary directory
       ansible.builtin.tempfile:
@@ -99,6 +114,7 @@
             src: "{{ cribl_dispensary_tmp.path }}/{{ item | basename }}"
             mode: put
             encrypt: false
+            permission: []  # The key may not set an access list.
           loop: "{{ cribl_dispensary_missing }}"
           when: not ansible_check_mode
 
@@ -109,6 +125,7 @@
             content: "{{ cribl_dispensary_catalog.json | to_nice_json }}"
             mode: put
             encrypt: false
+            permission: []  # The key may not set an access list.
             overwrite: different
       always:
         - name: Remove the temporary directory
