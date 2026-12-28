@@ -45,6 +45,9 @@ Semaphore runs this repository with one template per app, for example `observabi
 
 Cribl Stream restarts when a run changes it. A restart loses no trace file: Cribl uploads the open ones when it stops, so no copy is needed before a run.
 
+`playbooks/sync-cribl-dispensary.yml` copies every pack in the public Cribl Packs Dispensary to the object store.
+It is not part of `site.yml`, and nothing installs packs from that copy.
+
 A run reads these environment variables:
 
 - `BAO_ADDR`, `BAO_CACERT`, `BAO_TOKEN`
@@ -52,6 +55,7 @@ A run reads these environment variables:
   for Stream those of `CLICKHOUSE_INGEST`
 - the same pair of `MONITORING` for ntfy, the status page and the watchdog; for ntfy also that of `NTFY`
 - the same pair of `CLICKHOUSE_WALL` for the wall, and `WALL_REPO_GRAPH_REPO` (owner/name) for its repository graph
+- the same pair of `SEMAPHORE`, and `CRIBL_DISPENSARY_PROXY`, for the Dispensary copy
 - `SPLUNK_HEC_TOKEN` and `HEC_NAMESPACE` for Cribl Edge
 - `NETMON_HEC_TOKEN`, only if the event input asks for a token
 - `PROXMOX_SUBDOMAIN`, `SPLUNK_HEC_TOKEN`, `GRAFANA_ALERT_SLACK_BOT_TOKEN`, `GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID` for Grafana
