@@ -53,8 +53,7 @@ pve_node_exporter_static_configs: >-
                           'labels': {'pve_node': entry.name}}) -%}
   {%- endfor -%}
   {{ out }}
-# Per-node process and SMART metrics share the commissioned-node inventory and
-# keep the node_exporter address as their effective instance label.
+# Disk writes per process and drive wear, from the same commissioned nodes.
 process_exporter_scrape_port: >-
   {{ hostvars['localhost']['tofu_data']['constants']['service_ports']['process_exporter']
      | default(9256) }}
@@ -65,16 +64,23 @@ pve_process_exporter_static_configs: >-
   {%- set out = [] -%}
   {%- for entry in pve_node_scrape_entries -%}
   {%- set _ = out.append({'targets': [entry.host ~ ':' ~ (process_exporter_scrape_port | string)],
-                          'labels': {'pve_node': entry.name,
-                                     'instance': entry.host ~ ':' ~ (node_exporter_scrape_port | string)}}) -%}
+                          'labels': {'pve_node': entry.name}}) -%}
   {%- endfor -%}
   {{ out }}
+# Metric families the process_exporter job keeps (regexes, joined with |). The
+# exporter offers dozens of series per program and guest.
+process_exporter_keep_metrics:
+  - namedprocess_namegroup_(read|write)_bytes_total
+  - namedprocess_namegroup_cpu_seconds_total
+  - namedprocess_namegroup_memory_bytes
+  - namedprocess_namegroup_num_procs
+  # The community dashboard lists its hosts from this one.
+  - process_exporter_build_info
 pve_smartctl_exporter_static_configs: >-
   {%- set out = [] -%}
   {%- for entry in pve_node_scrape_entries -%}
   {%- set _ = out.append({'targets': [entry.host ~ ':' ~ (smartctl_exporter_scrape_port | string)],
-                          'labels': {'pve_node': entry.name,
-                                     'instance': entry.host ~ ':' ~ (node_exporter_scrape_port | string)}}) -%}
+                          'labels': {'pve_node': entry.name}}) -%}
   {%- endfor -%}
   {{ out }}
 # Per-dataset ZFS metrics: zfs_exporter runs beside node_exporter on every

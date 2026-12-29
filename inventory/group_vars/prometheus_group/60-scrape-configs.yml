@@ -20,6 +20,10 @@ prometheus_stack_extra_scrape_configs: |
   - job_name: process_exporter
     scrape_interval: 60s
     static_configs: {{ pve_process_exporter_static_configs | to_json }}
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "{{ process_exporter_keep_metrics | join('|') }}"
+        action: keep
   - job_name: smartctl_exporter
     scrape_interval: 60s
     scrape_timeout: 30s
