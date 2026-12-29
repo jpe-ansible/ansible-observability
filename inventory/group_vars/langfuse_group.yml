@@ -9,14 +9,15 @@ langfuse_docker_hostname: "langfuse.{{ ingress_domain }}"
 
 langfuse_docker_auth_custom_name: Authelia
 langfuse_docker_auth_custom_issuer: "https://authelia.{{ ingress_domain }}"
-langfuse_docker_auth_custom_client_secret: "{{ bao_langfuse_secrets.authelia_oidc_langfuse_client_secret }}"
+langfuse_docker_auth_custom_client_secret: >-
+  {{ bao_langfuse_secrets.authelia_oidc_langfuse_client_secret | default('') }}
 
 # The object store behind the ingress takes 4 reads and 4 writes at once from Langfuse.
 langfuse_docker_s3_endpoint: "https://s3.{{ ingress_domain }}"
 langfuse_docker_s3_bucket: langfuse
 langfuse_docker_s3_region: us-east-1
-langfuse_docker_s3_access_key_id: "{{ bao_langfuse_secrets.LANGFUSE_S3_ACCESS_KEY_ID }}"
-langfuse_docker_s3_secret_access_key: "{{ bao_langfuse_secrets.LANGFUSE_S3_SECRET_ACCESS_KEY }}"
+langfuse_docker_s3_access_key_id: "{{ bao_langfuse_secrets.LANGFUSE_S3_ACCESS_KEY_ID | default('') }}"
+langfuse_docker_s3_secret_access_key: "{{ bao_langfuse_secrets.LANGFUSE_S3_SECRET_ACCESS_KEY | default('') }}"
 langfuse_docker_s3_concurrent_reads: 4
 langfuse_docker_s3_concurrent_writes: 4
 
