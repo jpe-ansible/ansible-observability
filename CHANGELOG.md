@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.19.0...v0.20.0) (2026-12-29)
+
+
+### Features
+
+* **cribl_edge:** use the credential rules of Cribl Stream ([#70](https://github.com/jpe-ansible/ansible-observability/issues/70)) ([892d4bb](https://github.com/jpe-ansible/ansible-observability/commit/892d4bb78afd7af570e8909901bde2af6bc3f354))
+
 ## [0.19.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.18.0...v0.19.0) (2026-12-29)
 
 
