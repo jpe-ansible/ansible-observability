@@ -97,6 +97,21 @@
             path: "{{ rotate_langfuse_data_dir }}/redis.conf"
           register: rotate_langfuse_redis_conf
 
+        - name: Read the configuration of Redis
+          ansible.builtin.slurp:
+            src: "{{ rotate_langfuse_data_dir }}/redis.conf"
+          register: rotate_langfuse_redis_text
+          when: rotate_langfuse_redis_conf.stat.exists
+
+        # A run that stopped between the two files leaves the stored one here already.
+        - name: Require that it holds the previous or the stored password
+          ansible.builtin.assert:
+            that: >-
+              rotate_langfuse_live.redis_auth in rotate_langfuse_redis_text.content | b64decode
+              or rotate_langfuse_password in rotate_langfuse_redis_text.content | b64decode
+            quiet: true
+          when: rotate_langfuse_redis_conf.stat.exists
+
         - name: Write the password into the files
           ansible.builtin.replace:
             path: "{{ rotate_langfuse_data_dir }}/{{ item }}"
@@ -104,13 +119,12 @@
             replace: "{{ rotate_langfuse_password }}"
           loop: "{{ (['redis.conf'] if rotate_langfuse_redis_conf.stat.exists else []) + ['docker-compose.yml'] }}"
 
-    - name: Start Langfuse with its files
-      community.docker.docker_compose_v2:
-        project_src: "{{ rotate_langfuse_data_dir }}"
-        pull: never
-        wait: true
-        wait_timeout: 540
-      when: not ansible_check_mode
+        - name: Start Langfuse with its files
+          community.docker.docker_compose_v2:
+            project_src: "{{ rotate_langfuse_data_dir }}"
+            pull: never
+            wait: true
+            wait_timeout: 540
 
     - name: Prove that Langfuse works with the stored password
       when: not ansible_check_mode
