@@ -160,6 +160,7 @@
         that:
           - _process_jobs | length == 1
           - _process_jobs[0].scrape_interval == '60s'
+          - _process_jobs[0].scrape_timeout == '30s'
           - _process_jobs[0].static_configs[0].targets == ['node-alpha.test.example:9256']
           - _process_jobs[0].static_configs[0].labels.pve_node == 'node-alpha'
           - _process_jobs[0].static_configs[1].targets == ['node-beta.test.example:9256']
