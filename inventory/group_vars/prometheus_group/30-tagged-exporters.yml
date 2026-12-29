@@ -14,19 +14,20 @@ gatus_scrape_targets: >-
      | map('regex_replace', '^(.+)$', '\1:' ~ (gatus_scrape_port | string))
      | list }}
 
-# cAdvisor per-container metrics on Docker guests (jacobpevans.observability.cadvisor, applied to
-# docker_vms and the docker-tag group). The latter includes Docker LXCs from the
-# shared inventory loader. Apps guests tagged docker join from
-# inventory_resolve_apps_guests. Merge them before rendering so a Docker VM
-# that belongs to both groups is targeted once.
+# cAdvisor per-container metrics on the virtual machines that run Docker, without the isolated
+# sandboxes, and on the Twenty guest. The other Docker containers are not here: their firewall
+# does not admit the scrape, and process_exporter on the node sees the processes inside them.
 cadvisor_scrape_port: >-
   {{ hostvars['localhost']['tofu_data']['constants']['service_ports']['cadvisor']
      | default(8080) }}
 cadvisor_scrape_hosts: >-
   {{ ((groups['docker_vms'] | default([]))
-      + (groups['docker_group'] | default([]))
+      + (groups['docker_group'] | default([]) | intersect(groups['vms'] | default([])))
       + ((hostvars | default({})).get('localhost', {}).get('inventory_resolve_apps_guests', {}) | dict2items
-         | selectattr('value.tags', 'contains', 'docker') | map(attribute='key') | list))
+         | selectattr('value.tags', 'contains', 'twenty') | map(attribute='key') | list))
+     | difference(tofu_data['vms'] | default({}) | combine(tofu_data['docker_vms'] | default({})) | dict2items
+                  | selectattr('value.tags', 'defined') | selectattr('value.tags', 'contains', 'agent-sandbox')
+                  | map(attribute='key') | list)
      | unique | sort }}
 cadvisor_scrape_targets: >-
   {%- set out = [] -%}
