@@ -191,6 +191,7 @@
         that:
           - settings_read.results | selectattr('msg', 'search', 'is not (set|seeded)') | length == 4
           - ansible_play_hosts_all == ['edge-a']
+          - cribl_edge_secret_redaction_rules | selectattr('replaceExpr', 'search', 'authkey') | list | length == 1
           - cribl_edge_tarball_url is match('http://192\.0\.2\.19:9000/splunk-addons/infra/cribl-.+-linux-x64\.tgz$')
           - cribl_packs_object_storage_base_url == 'http://192.0.2.19:9000/splunk-addons/cribl-packs'
 
