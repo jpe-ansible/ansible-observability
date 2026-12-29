@@ -184,7 +184,8 @@
             'node-gamma.test.example:9633' not in
             (_smartctl_jobs[0].static_configs | map(attribute='targets') | flatten | list)
         fail_msg: >-
-          Both PVE exporter jobs must target only commissioned nodes and set pve_node. Rendered: {{ _process_jobs }} {{ _smartctl_jobs }}
+          Both PVE exporter jobs must target only commissioned nodes and set pve_node.
+          Rendered: {{ _process_jobs }} {{ _smartctl_jobs }}
         success_msg: Process and SMART exporters target commissioned nodes.
 
     - name: Isolate the PVE zfs_exporter job
