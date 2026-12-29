@@ -22,7 +22,8 @@ langfuse_docker_s3_concurrent_writes: 4
 
 langfuse_docker_postgres_password: "{{ bao_langfuse_secrets.LANGFUSE_POSTGRES_PASSWORD }}"
 langfuse_docker_clickhouse_password: "{{ bao_langfuse_secrets.LANGFUSE_CLICKHOUSE_PASSWORD }}"
-langfuse_docker_redis_auth: "{{ bao_langfuse_secrets.LANGFUSE_REDIS_AUTH }}"
+# A renewed password is in redis_auth; the other field holds the first one.
+langfuse_docker_redis_auth: "{{ bao_langfuse_secrets.redis_auth | default(bao_langfuse_secrets.LANGFUSE_REDIS_AUTH) }}"
 
 # The role compares these three with the files on the host and stops at a difference.
 langfuse_docker_nextauth_secret: "{{ bao_langfuse_secrets.nextauth_secret }}"
