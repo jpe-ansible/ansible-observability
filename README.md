@@ -28,6 +28,7 @@ Two tags act only when a run names them: `grafana_stack_restart` recreates Grafa
 
 - `playbooks/site.yml`: every play of the group. One app: `--tags <tag>`.
 - `playbooks/upgrade.yml`: upgrades the packages of our guests one after another and stops at the first that fails.
+- `playbooks/rotate-langfuse-redis.yml`: renews the password of Langfuse's Redis. Its first run only stores the one in use.
 - `playbooks/tasks/`: reads the secrets that an app needs, and no others.
 - `inventory/`: which groups of guests belong here, and our values in `group_vars/`. The loader comes from `homelab-contracts`.
 - `requirements.yml`: the collections and their versions.
@@ -56,6 +57,7 @@ A run reads these environment variables:
   for Stream those of `CLICKHOUSE_INGEST`
 - the same pair of `MONITORING` for ntfy, the status page and the watchdog; for ntfy also that of `NTFY`
 - the same pair of `CLICKHOUSE_WALL` for the wall, and `WALL_REPO_GRAPH_REPO` (owner/name) for its repository graph
+- `OPENBAO_SEED_WRITER_TOKEN` for the renewal of Langfuse's Redis password
 - the same pair of `SEMAPHORE`, and `CRIBL_DISPENSARY_PROXY`, for the Dispensary copy
 - `SPLUNK_HEC_TOKEN` and `HEC_NAMESPACE` for Cribl Edge
 - `NETMON_HEC_TOKEN`, only if the event input asks for a token
