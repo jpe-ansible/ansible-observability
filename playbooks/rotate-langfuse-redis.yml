@@ -104,11 +104,11 @@
           when: rotate_langfuse_redis_conf.stat.exists
 
         # A run that stopped between the two files leaves the stored one here already.
-        - name: Require that it holds the previous or the stored password
+        - name: Require that Redis is set to the previous or the stored password there
           ansible.builtin.assert:
             that: >-
-              rotate_langfuse_live.redis_auth in rotate_langfuse_redis_text.content | b64decode
-              or rotate_langfuse_password in rotate_langfuse_redis_text.content | b64decode
+              rotate_langfuse_redis_text.content | b64decode | regex_findall('^requirepass\s+"?([^"\s]+)"?\s*$', true)
+              in [[rotate_langfuse_live.redis_auth], [rotate_langfuse_password]]
             quiet: true
           when: rotate_langfuse_redis_conf.stat.exists
 
