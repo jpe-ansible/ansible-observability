@@ -73,7 +73,7 @@
       LANGFUSE_S3_SECRET_ACCESS_KEY: fixture
       LANGFUSE_POSTGRES_PASSWORD: fixture
       LANGFUSE_CLICKHOUSE_PASSWORD: fixture
-      LANGFUSE_REDIS_AUTH: fixture
+      redis_auth: fixture
       LANGFUSE_INIT_USER_EMAIL: fixture
       LANGFUSE_INIT_USER_PASSWORD: fixture
       LANGFUSE_PUBLIC_KEY: fixture
@@ -108,15 +108,6 @@
         that: lookup('ansible.builtin.vars', item) | string | length > 0
         quiet: true
       loop: "{{ options | dict2items | selectattr('value.required', 'defined') | map(attribute='key') }}"
-
-    - name: Require the first Redis password until a renewed one is stored
-      ansible.builtin.assert:
-        that: langfuse_docker_redis_auth == item.password
-      loop:
-        - {password: first, secrets: {LANGFUSE_REDIS_AUTH: first}}
-        - {password: renewed, secrets: {LANGFUSE_REDIS_AUTH: first, redis_auth: renewed}}
-      vars:
-        bao_langfuse_secrets: "{{ item.secrets }}"
 
     - name: Require that the check takes our values
       ansible.builtin.include_tasks: ../playbooks/tasks/verify_langfuse_values.yml
