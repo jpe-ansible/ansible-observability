@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.20.0...v0.21.0) (2026-12-29)
+
+
+### Features
+
+* **phoenix:** add the play for the trace store ([#72](https://github.com/jpe-ansible/ansible-observability/issues/72)) ([3798583](https://github.com/jpe-ansible/ansible-observability/commit/3798583b44389e8fd535fe740f3820e762e56107))
+
 ## [0.20.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.19.0...v0.20.0) (2026-12-29)
 
 
