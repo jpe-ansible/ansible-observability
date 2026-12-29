@@ -27,6 +27,7 @@ Two tags act only when a run names them: `grafana_stack_restart` recreates Grafa
 ## Layout
 
 - `playbooks/site.yml`: every play of the group. One app: `--tags <tag>`.
+- `playbooks/upgrade.yml`: upgrades the packages of our guests one after another and stops at the first that fails.
 - `playbooks/tasks/`: reads the secrets that an app needs, and no others.
 - `inventory/`: which groups of guests belong here, and our values in `group_vars/`. The loader comes from `homelab-contracts`.
 - `requirements.yml`: the collections and their versions.
