@@ -1,0 +1,27 @@
+---
+# Takes one value away, requires the check to stop with its message, and puts the value back.
+- name: Remember the right value
+  ansible.builtin.set_fact:
+    right_value: "{{ lookup('ansible.builtin.vars', item.setting) }}"
+
+- name: Take the value away
+  ansible.builtin.set_fact:
+    "{{ item.setting }}": "{{ item.value }}"
+
+- name: Require the stop
+  block:
+    - name: Run the check
+      ansible.builtin.include_tasks: ../../playbooks/tasks/verify_langfuse_values.yml
+
+    - name: Record that the check let it pass
+      ansible.builtin.fail:
+        msg: The check did not stop.
+  rescue:
+    - name: Require the message of this value
+      ansible.builtin.assert:
+        that: item.message in ansible_failed_result.msg
+        fail_msg: "{{ item.setting }}: {{ ansible_failed_result.msg }}"
+
+- name: Put the value back
+  ansible.builtin.set_fact:
+    "{{ item.setting }}": "{{ right_value }}"

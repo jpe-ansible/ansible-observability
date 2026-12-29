@@ -1,0 +1,36 @@
+---
+# Loads llm_router_model_registry and llm_router_local_registry_tiers: the entries
+# from the repository of the router, the lists from its collection.
+
+- name: Fetch the repository with the model registry
+  ansible.builtin.git:
+    repo: https://github.com/jpe-ansible/ansible-llm.git
+    dest: "{{ model_registry_checkout }}"
+    version: v0
+    depth: 1
+    force: true
+  delegate_to: localhost
+  become: false
+  run_once: true
+  # A check run reads the registry too.
+  check_mode: false
+  changed_when: false
+  vars:
+    ansible_become: false
+
+- name: Load how the router puts its registry together
+  ansible.builtin.include_vars:
+    file: "{{ router_defaults }}/{{ item }}"
+  loop:
+    - 20-registry.yml
+    - 59-key-scopes.yml
+  vars:
+    router_defaults: >-
+      {{ lookup('ansible.builtin.first_found',
+                files=['ansible_collections/jacobpevans/llm_router/roles/llm_router/defaults/main'],
+                paths=lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')) }}
+
+- name: Load the entries of the registry
+  ansible.builtin.include_vars:
+    dir: "{{ model_registry_checkout }}/llm-models.d"
+    files_matching: '^(?!.*artifacts.*\.yml$).*\.yml$'

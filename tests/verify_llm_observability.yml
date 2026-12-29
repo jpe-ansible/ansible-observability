@@ -1,0 +1,170 @@
+---
+# What the ClickHouse and Langfuse roles read, and the values without which a run stops.
+#
+# Run (CI does): TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" \
+#   PROXMOX_SUBDOMAIN=apps.example.test ansible-playbook tests/verify_llm_observability.yml
+
+- name: Load the sample inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+# The roles do not run here. They stand in the plays so that their defaults apply.
+- name: Verify what the ClickHouse role reads
+  hosts: clickhouse_group
+  gather_facts: false
+  vars:
+    options: "{{ (lookup('file', specs) | from_yaml).argument_specs.main.options }}"
+    specs: >-
+      {{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')
+         | first }}/ansible_collections/jacobpevans/observability/roles/clickhouse_docker/meta/argument_specs.yml
+  pre_tasks:
+    - name: Load the inputs without a secret store
+      block:
+        - name: Run the inputs step
+          ansible.builtin.include_tasks: ../playbooks/tasks/clickhouse_inputs.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Require the stop, one host and the values from the inventory
+      ansible.builtin.assert:
+        that:
+          - stopped_without_secrets | default(false)
+          - ansible_play_hosts_all == ['traces-a']
+          - clickhouse_docker_host == '192.0.2.20'
+          - clickhouse_docker_ch_data_dir == '/var/lib/clickhouse'
+          - clickhouse_docker_wall_gateway_cidr == '192.0.2.0/24'
+          - clickhouse_docker_otelcol_remote_write_url == 'http://grafana-a.example.test:8428/api/v1/write'
+          - clickhouse_docker_agent_reader_cidr | length == 0
+
+    - name: Require a value for each option without a default
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.vars', item) | string | length > 0
+        quiet: true
+      loop: "{{ options | dict2items | selectattr('value.required', 'defined') | map(attribute='key') }}"
+      vars:
+        bao_clickhouse_secrets:
+          APP_PASSWORD: fixture
+          GRAFANA_PASSWORD: fixture
+          HYPERDX_PASSWORD: fixture
+          SPLUNK_PASSWORD: fixture
+          CRIBL_PASSWORD: fixture
+          WALL_READER_PASSWORD: fixture
+  roles:
+    - role: jacobpevans.observability.clickhouse_docker
+      when: false
+
+- name: Verify what the Langfuse role reads
+  hosts: langfuse_group
+  gather_facts: false
+  vars:
+    ansible_connection: local
+    ansible_become: false
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    options: "{{ (lookup('file', specs) | from_yaml).argument_specs.main.options }}"
+    specs: "{{ role_dir }}/meta/argument_specs.yml"
+    role_dir: >-
+      {{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')
+         | first }}/ansible_collections/jacobpevans/observability/roles/langfuse_docker
+    bao_langfuse_secrets:
+      authelia_oidc_langfuse_client_secret: fixture
+      langfuse_llm_router_key: fixture
+      LANGFUSE_S3_ACCESS_KEY_ID: fixture
+      LANGFUSE_S3_SECRET_ACCESS_KEY: fixture
+      LANGFUSE_POSTGRES_PASSWORD: fixture
+      LANGFUSE_CLICKHOUSE_PASSWORD: fixture
+      LANGFUSE_REDIS_AUTH: fixture
+      LANGFUSE_INIT_USER_EMAIL: fixture
+      LANGFUSE_INIT_USER_PASSWORD: fixture
+      LANGFUSE_PUBLIC_KEY: fixture
+      LANGFUSE_SECRET_KEY: fixture
+      nextauth_secret: fixture
+      salt: fixture
+      encryption_key: fixture
+  pre_tasks:
+    - name: Load the inputs without a secret store
+      block:
+        - name: Run the inputs step
+          ansible.builtin.include_tasks: ../playbooks/tasks/langfuse_inputs.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Load the model registry
+      ansible.builtin.include_tasks: ../playbooks/tasks/model_registry.yml
+
+    - name: Require the stop, one host and the values from the inventory
+      ansible.builtin.assert:
+        that:
+          - stopped_without_secrets | default(false)
+          - ansible_play_hosts_all == ['llm-traces-a']
+          - langfuse_docker_nextauth_url == 'https://langfuse.apps.example.test'
+          - langfuse_docker_auth_custom_issuer == 'https://authelia.apps.example.test'
+          - langfuse_docker_s3_endpoint == 'https://s3.apps.example.test'
+
+    - name: Require a value for each option without a default
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.vars', item) | string | length > 0
+        quiet: true
+      loop: "{{ options | dict2items | selectattr('value.required', 'defined') | map(attribute='key') }}"
+
+    - name: Require that the check takes our values
+      ansible.builtin.include_tasks: ../playbooks/tasks/verify_langfuse_values.yml
+
+    - name: Require the stop at each missing value
+      ansible.builtin.include_tasks: tasks/langfuse_missing_value.yml
+      loop:
+        - {setting: langfuse_docker_auth_custom_issuer, value: "", message: login through Authelia}
+        - {setting: langfuse_docker_auth_custom_client_secret, value: "", message: login through Authelia}
+        - {setting: langfuse_docker_model_registry, value: [], message: Judges and prices}
+        - {setting: langfuse_docker_local_tiers, value: [], message: Judges and prices}
+        - {setting: langfuse_docker_s3_endpoint, value: "", message: stored traces}
+        - {setting: langfuse_docker_s3_bucket, value: "", message: stored traces}
+        - {setting: langfuse_docker_s3_region, value: "", message: stored traces}
+        - {setting: langfuse_docker_s3_access_key_id, value: "", message: stored traces}
+        - {setting: langfuse_docker_s3_secret_access_key, value: "", message: stored traces}
+        - {setting: langfuse_docker_clickhouse_endpoint, value: external, message: stored traces}
+        - {setting: langfuse_docker_s3_concurrent_reads, value: 50, message: 4 reads and 4 writes}
+        - {setting: langfuse_docker_s3_concurrent_writes, value: 200, message: 4 reads and 4 writes}
+
+    - name: Make a directory for a compose file
+      ansible.builtin.tempfile:
+        state: directory
+      register: compose_dir
+
+    - name: Write the compose file of our values
+      ansible.builtin.template:
+        src: "{{ role_dir }}/templates/docker-compose.yml.j2"
+        dest: "{{ compose_dir.path }}/docker-compose.yml"
+        mode: "0600"
+      vars:
+        langfuse_docker_secrets: {nextauth_secret: fixture, salt: fixture, encryption_key: fixture}
+
+    - name: Name the changes after one changed setting
+      ansible.builtin.include_tasks: ../playbooks/tasks/langfuse_changes.yml
+      vars:
+        langfuse_docker_data_dir: "{{ compose_dir.path }}"
+        # Its default follows the data directory, which is another one here.
+        langfuse_docker_postgres_data_dir: /opt/langfuse/postgres
+        langfuse_docker_clickhouse_data_dir: /opt/langfuse/clickhouse/data
+        langfuse_docker_clickhouse_logs_dir: /opt/langfuse/clickhouse/logs
+        langfuse_docker_clickhouse_config_dir: /opt/langfuse/clickhouse/config
+        langfuse_docker_redis_data_dir: /opt/langfuse/redis
+        langfuse_docker_redis_auth: changed
+
+    - name: Remove the directory
+      ansible.builtin.file:
+        path: "{{ compose_dir.path }}"
+        state: absent
+
+    - name: Require the names of what uses the changed setting, and no value
+      ansible.builtin.assert:
+        that:
+          - "'langfuse-web.REDIS_AUTH' in langfuse_changed_settings"
+          - "'langfuse-worker.REDIS_AUTH' in langfuse_changed_settings"
+          - langfuse_changed_settings | select('search', 'S3|CLICKHOUSE|postgres|image') | length == 0
+          - "'changed' not in langfuse_changed_settings | string"
+  roles:
+    - role: jacobpevans.observability.langfuse_docker
+      when: false

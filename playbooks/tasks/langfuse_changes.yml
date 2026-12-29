@@ -1,0 +1,48 @@
+---
+# The role hides the difference in its compose file because the file holds
+# passwords. This prints the names of the settings that change, never a value.
+
+- name: Read the compose file on the host
+  ansible.builtin.slurp:
+    src: "{{ langfuse_docker_data_dir }}/docker-compose.yml"
+  register: langfuse_compose_on_host
+  failed_when: false
+  no_log: true
+
+- name: Compare it with the one this run writes
+  ansible.builtin.set_fact:
+    langfuse_changed_settings: >-
+      {%- set names = [] -%}
+      {%- for service in on_host | list | union(new | list) | sort -%}
+      {%- set a = on_host[service] | default({}) -%}
+      {%- set b = new[service] | default({}) -%}
+      {%- for key in a | list | union(b | list) | sort if a[key] | default('') != b[key] | default('') -%}
+      {%- if key == 'environment' -%}
+      {%- set c = a[key] | default({}) -%}
+      {%- set d = b[key] | default({}) -%}
+      {%- for name in c | list | union(d | list) | sort if c[name] | default('') != d[name] | default('') -%}
+      {%- set _ = names.append(service ~ '.' ~ name) -%}
+      {%- endfor -%}
+      {%- else -%}
+      {%- set _ = names.append(service ~ '.' ~ key) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {{ names }}
+  vars:
+    on_host: >-
+      {{ (langfuse_compose_on_host.content | default('') | b64decode | from_yaml or {}).services | default({}) }}
+    new: "{{ (lookup('ansible.builtin.template', langfuse_compose_template) | from_yaml).services }}"
+    langfuse_compose_template: >-
+      {{ lookup('ansible.builtin.first_found',
+                files=['ansible_collections/jacobpevans/observability/roles/langfuse_docker/templates/docker-compose.yml.j2'],
+                paths=lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')) }}
+    langfuse_docker_secrets:
+      nextauth_secret: "{{ langfuse_docker_nextauth_secret }}"
+      salt: "{{ langfuse_docker_salt }}"
+      encryption_key: "{{ langfuse_docker_encryption_key }}"
+  no_log: true
+
+- name: Print the names of the changed settings
+  ansible.builtin.debug:
+    var: langfuse_changed_settings

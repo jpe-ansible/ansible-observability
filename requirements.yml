@@ -16,6 +16,11 @@ collections:
     type: git
     version: v0
 
+  # The names and tiers of the router's models, for the prices in Langfuse.
+  - name: https://github.com/jpe-ansible/ansible-collection-llm-router.git
+    type: git
+    version: v0
+
   # The Docker role those roles depend on.
   - name: https://github.com/jpe-ansible/ansible-collection-platform.git
     type: git

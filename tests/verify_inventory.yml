@@ -239,7 +239,7 @@
         that:
           - stopped_without_secrets | default(false)
           - ansible_play_hosts_all == ['prometheus']
-          - scraped | length == 22
+          - scraped | length == 23
           - prometheus_guest_scrape_meta['nix-a'].address == '192.0.2.21'
           - "'nix-a' not in groups['vms']"
           - scraped is superset(['nix-a', 'linux-a', 'gpu-a'])
