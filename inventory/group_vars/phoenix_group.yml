@@ -1,0 +1,19 @@
+---
+# Our values for jacobpevans.observability.phoenix_docker.
+
+# The version that runs. The role declares a newer major, which rewrites the tables.
+phoenix_docker_image: "arizephoenix/phoenix:version-20.23.0"
+
+phoenix_docker_hostname: "phoenix.{{ ingress_domain }}"
+phoenix_docker_web_port: "{{ tofu_data.constants.service_ports.phoenix_web }}"
+phoenix_docker_grpc_port: "{{ tofu_data.constants.service_ports.phoenix_grpc }}"
+phoenix_docker_metrics_port: "{{ tofu_data.constants.service_ports.phoenix_metrics }}"
+phoenix_docker_postgres_exporter_port: "{{ tofu_data.constants.service_ports.phoenix_postgres_exporter }}"
+
+phoenix_docker_oidc_config_url: "https://authelia.{{ ingress_domain }}/.well-known/openid-configuration"
+phoenix_docker_oidc_client_secret: "{{ phoenix_oidc_client_secret }}"
+
+phoenix_docker_secret: "{{ phoenix_secrets.PHOENIX_SECRET }}"
+phoenix_docker_admin_secret: "{{ phoenix_secrets.PHOENIX_ADMIN_SECRET }}"
+phoenix_docker_default_admin_initial_password: "{{ phoenix_secrets.PHOENIX_DEFAULT_ADMIN_INITIAL_PASSWORD }}"
+phoenix_docker_postgres_password: "{{ phoenix_secrets.PHOENIX_POSTGRES_PASSWORD }}"
