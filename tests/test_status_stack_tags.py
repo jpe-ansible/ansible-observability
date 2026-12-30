@@ -13,6 +13,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAYBOOK = ROOT / "playbooks/notifications.yml"
+NETWORK_MONITORING_PLAYBOOK = ROOT / "playbooks/network-monitoring.yml"
 ROLE_LIST_TASKS_PLAYBOOK = ROOT / "tests/status_stack_tags/list_role_tasks.yml"
 STATUS_INVENTORY = ROOT / "tests/status_stack_tags/inventory.yml"
 ROLE = ROOT / ".ansible/collections/ansible_collections/jacobpevans/observability/roles/status_stack"
@@ -57,6 +58,18 @@ def _selected_services(expression, run_tags):
     ]
     rendered = env.from_string(expression).render(ansible_run_tags=run_tags, omit="OMIT")
     return None if rendered == "OMIT" else ast.literal_eval(rendered)
+
+
+def test_cadvisor_play_keeps_docker_scope_tags_and_collection_role():
+    play = next(
+        play for play in _read(NETWORK_MONITORING_PLAYBOOK)
+        if play.get("name") == "Deploy cAdvisor on Docker guests"
+    )
+    assert play["hosts"] == "docker_vms:docker_group"
+    assert play["become"] is True
+    assert play["gather_facts"] is True
+    assert _tags(play["tags"]) == {"cadvisor", "baseline"}
+    assert play["roles"] == [{"role": "jacobpevans.observability.cadvisor"}]
 
 
 def test_gatus_tag_reaches_only_gatus_component_tasks():
