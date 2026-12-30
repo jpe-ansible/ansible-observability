@@ -1,12 +1,4 @@
 ---
 # How many runner services each machine has; the watchdog checks that they run.
 # The runners themselves deploy from ansible-cicd.
-systemd_restart_policy_services:
-  - systemd-resolved
-
-syslog_forwarder_imfile_inputs: >-
-  {{ [{'file': '/var/log/containers/*.log', 'tag': 'k3s-containers'}]
-     if github_runner_arc_enabled | default(false) | bool else [] }}
-syslog_forwarder_limit_nofile: 65536
-
 github_runner_replicas: "{{ {'docker-host-540': 4}[inventory_hostname] | default(0) }}"
