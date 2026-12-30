@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.0...v0.22.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** take ansible.utils from its git source ([#80](https://github.com/jpe-ansible/ansible-observability/issues/80)) ([095fb10](https://github.com/jpe-ansible/ansible-observability/commit/095fb10fed0398b8aa5ac00b00b8678895173473))
+
 ## [0.22.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.21.1...v0.22.0) (2026-12-30)
 
 
