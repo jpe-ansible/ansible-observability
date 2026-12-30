@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.21.0...v0.21.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **renovate:** read the Phoenix image tags ([#74](https://github.com/jpe-ansible/ansible-observability/issues/74)) ([f87a341](https://github.com/jpe-ansible/ansible-observability/commit/f87a3415c573b1b6fdc6b132ed1af543a5e00432))
+
 ## [0.21.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.20.0...v0.21.0) (2026-12-29)
 
 
