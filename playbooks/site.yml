@@ -22,6 +22,9 @@
 - name: Deploy Cribl Edge
   ansible.builtin.import_playbook: cribl-edge.yml
 
+- name: Deploy Phoenix
+  ansible.builtin.import_playbook: phoenix.yml
+
 - name: Deploy Cribl Stream
   ansible.builtin.import_playbook: cribl-stream.yml
 

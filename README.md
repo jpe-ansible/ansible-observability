@@ -9,6 +9,7 @@ Deploys the monitoring and logging services. This repository holds the playbooks
 | UniFi metrics collector | `jacobpevans.observability.unifi_metrics` | `unifi_metrics` |
 | Grafana and VictoriaMetrics | `jacobpevans.observability.grafana_stack` | `grafana` |
 | Cribl Edge | `dryvist.homelab.cribl_edge` | `cribl_edge` |
+| Phoenix | `jacobpevans.observability.phoenix_docker` | `phoenix_docker` |
 | Cribl Stream | `jacobpevans.observability.cribl_stream` | `cribl_stream` |
 | UniFi poller on the Cribl Stream hosts | `jacobpevans.observability.unpoller` | `unpoller` |
 | Cribl packs | `dryvist.homelab.cribl_packs` | `cribl_packs` |

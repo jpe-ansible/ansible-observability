@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.21.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.21.0...v0.21.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **renovate:** read the Phoenix image tags ([#74](https://github.com/jpe-ansible/ansible-observability/issues/74)) ([f87a341](https://github.com/jpe-ansible/ansible-observability/commit/f87a3415c573b1b6fdc6b132ed1af543a5e00432))
+
+## [0.21.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.20.0...v0.21.0) (2026-12-29)
+
+
+### Features
+
+* **phoenix:** add the play for the trace store ([#72](https://github.com/jpe-ansible/ansible-observability/issues/72)) ([3798583](https://github.com/jpe-ansible/ansible-observability/commit/3798583b44389e8fd535fe740f3820e762e56107))
+
+## [0.20.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.19.0...v0.20.0) (2026-12-29)
+
+
+### Features
+
+* **cribl_edge:** use the credential rules of Cribl Stream ([#70](https://github.com/jpe-ansible/ansible-observability/issues/70)) ([892d4bb](https://github.com/jpe-ansible/ansible-observability/commit/892d4bb78afd7af570e8909901bde2af6bc3f354))
+
 ## [0.19.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.18.0...v0.19.0) (2026-12-29)
 
 
