@@ -7,6 +7,49 @@
 - name: Load the sample inventory
   ansible.builtin.import_playbook: ../inventory/load_tofu.yml
 
+- name: Verify the guest baseline coverage
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    site_plays: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../playbooks/site.yml') | from_yaml }}"
+    baseline_hosts: "{{ site_plays[1].vars.baseline_hosts.split(':') }}"
+    baseline_imports: >-
+      {{ site_plays
+         | map('dict2items')
+         | flatten
+         | selectattr('key', 'equalto', 'ansible.builtin.import_playbook')
+         | map(attribute='value')
+         | select('equalto', 'jacobpevans.platform.baseline')
+         | list }}
+    expected_baseline_groups:
+      - unifi_metrics_group
+      - cribl_edge
+      - phoenix_group
+      - cribl_stream_group
+      - docker_vms
+      - docker_group
+      - prometheus_group
+      - ntfy_group
+      - status_group
+      - technitium_dns_group
+      - traefik_group
+      - haproxy_group
+      - openbao_group
+      - homepage_group
+      - glance_group
+      - wall_group
+      - grafana_group
+  tasks:
+    - name: Require one baseline import immediately after inventory loading
+      ansible.builtin.assert:
+        that:
+          - site_plays[0]['ansible.builtin.import_playbook'] == '../inventory/load_tofu.yml'
+          - site_plays[1]['ansible.builtin.import_playbook'] == 'jacobpevans.platform.baseline'
+          - baseline_imports | length == 1
+          - baseline_hosts | length == baseline_hosts | unique | list | length
+          - baseline_hosts | sort == expected_baseline_groups | sort
+
 - name: Verify how the list of watched services is made
   hosts: localhost
   connection: local

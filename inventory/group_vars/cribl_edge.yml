@@ -2,6 +2,9 @@
 # Our values for the Cribl Edge hosts: dryvist.homelab.cribl_edge and cribl_packs.
 # A setting that is missing stops the run; without it the role would drop an output.
 
+systemd_restart_policy_services:
+  - cribl-edge
+
 cribl_edge_tarball_url: "{{ cribl_tarball_url }}"
 
 cribl_edge_admin_password: >-

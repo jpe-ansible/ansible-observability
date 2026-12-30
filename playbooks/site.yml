@@ -2,6 +2,30 @@
 - name: Load infrastructure inventory
   ansible.builtin.import_playbook: ../inventory/load_tofu.yml
 
+- name: Configure guest baseline
+  ansible.builtin.import_playbook: jacobpevans.platform.baseline
+  vars:
+    baseline_hosts: >-
+      {{ [
+        'unifi_metrics_group',
+        'cribl_edge',
+        'phoenix_group',
+        'cribl_stream_group',
+        'docker_vms',
+        'docker_group',
+        'prometheus_group',
+        'ntfy_group',
+        'status_group',
+        'technitium_dns_group',
+        'traefik_group',
+        'haproxy_group',
+        'openbao_group',
+        'homepage_group',
+        'glance_group',
+        'wall_group',
+        'grafana_group'
+      ] | join(':') }}
+
 # Polls the UniFi controller and sends its metrics through Cribl Edge to Splunk.
 - name: Configure UniFi metrics collector
   hosts: unifi_metrics_group
