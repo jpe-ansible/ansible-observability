@@ -43,6 +43,7 @@
           cribl_edge: [cribl, edge]
           cribl_stream_group: [cribl, stream]
           prometheus_group: [prometheus]
+          phoenix_group: [phoenix]
           ntfy_group: [push]
           status_group: [status]
           homepage_group: [homepage]

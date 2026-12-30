@@ -1,6 +1,16 @@
 ---
 # Prometheus and the probes that share its host. site.yml loads the inventory first.
 
+- name: Deploy cAdvisor on Docker guests
+  hosts: docker_vms:docker_group
+  become: true
+  gather_facts: true
+  tags:
+    - cadvisor
+    - baseline
+  roles:
+    - role: jacobpevans.observability.cadvisor
+
 - name: Load what the Prometheus host needs
   hosts: prometheus_group
   become: true

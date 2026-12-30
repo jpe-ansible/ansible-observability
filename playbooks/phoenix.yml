@@ -1,0 +1,15 @@
+---
+# Phoenix stores the traces that Cribl sends it. site.yml loads the inventory first.
+- name: Configure Phoenix
+  hosts: phoenix_group
+  become: true
+  gather_facts: true
+  tags:
+    - phoenix_docker
+
+  pre_tasks:
+    - name: Load the inventory and the secrets
+      ansible.builtin.import_tasks: tasks/phoenix_inputs.yml
+
+  roles:
+    - role: jacobpevans.observability.phoenix_docker

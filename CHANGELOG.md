@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.22.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.0...v0.22.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** take ansible.utils from its git source ([#80](https://github.com/jpe-ansible/ansible-observability/issues/80)) ([095fb10](https://github.com/jpe-ansible/ansible-observability/commit/095fb10fed0398b8aa5ac00b00b8678895173473))
+
+## [0.22.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.21.1...v0.22.0) (2026-12-30)
+
+
+### Features
+
+* add cAdvisor and Grafana plugin sync plays ([#78](https://github.com/jpe-ansible/ansible-observability/issues/78)) ([b48a14d](https://github.com/jpe-ansible/ansible-observability/commit/b48a14ddf7ad897923206ce45652c682cc4942a6))
+* **observability:** add cAdvisor and Grafana plugin sync plays ([b48a14d](https://github.com/jpe-ansible/ansible-observability/commit/b48a14ddf7ad897923206ce45652c682cc4942a6))
+
+## [0.21.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.21.0...v0.21.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **renovate:** read the Phoenix image tags ([#74](https://github.com/jpe-ansible/ansible-observability/issues/74)) ([f87a341](https://github.com/jpe-ansible/ansible-observability/commit/f87a3415c573b1b6fdc6b132ed1af543a5e00432))
+
+## [0.21.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.20.0...v0.21.0) (2026-12-29)
+
+
+### Features
+
+* **phoenix:** add the play for the trace store ([#72](https://github.com/jpe-ansible/ansible-observability/issues/72)) ([3798583](https://github.com/jpe-ansible/ansible-observability/commit/3798583b44389e8fd535fe740f3820e762e56107))
+
+## [0.20.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.19.0...v0.20.0) (2026-12-29)
+
+
+### Features
+
+* **cribl_edge:** use the credential rules of Cribl Stream ([#70](https://github.com/jpe-ansible/ansible-observability/issues/70)) ([892d4bb](https://github.com/jpe-ansible/ansible-observability/commit/892d4bb78afd7af570e8909901bde2af6bc3f354))
+
+## [0.19.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.18.0...v0.19.0) (2026-12-29)
+
+
+### Features
+
+* upgrade the packages of our guests with their own playbook ([#66](https://github.com/jpe-ansible/ansible-observability/issues/66)) ([3ca71bf](https://github.com/jpe-ansible/ansible-observability/commit/3ca71bfd03e3894598905a13d626ee7cfd74cd7a))
+
 ## [0.18.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.17.1...v0.18.0) (2026-12-28)
 
 
