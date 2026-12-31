@@ -1,16 +1,15 @@
 ---
 # Prometheus and the probes that share its host. site.yml loads the inventory first.
 
-# The role owns its tags so a tag-only run still gathers host facts.
 - name: Deploy cAdvisor on Docker guests
   hosts: docker_vms:docker_group
   become: true
   gather_facts: true
+  tags:
+    - cadvisor
+    - baseline
   roles:
     - role: jacobpevans.observability.cadvisor
-      tags:
-        - cadvisor
-        - baseline
 
 - name: Load what the Prometheus host needs
   hosts: prometheus_group

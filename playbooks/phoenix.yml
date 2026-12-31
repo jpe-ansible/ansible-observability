@@ -1,18 +1,15 @@
 ---
 # Phoenix stores the traces that Cribl sends it. site.yml loads the inventory first.
-# The role and pre-task own their tags so tagged runs still gather host facts.
 - name: Configure Phoenix
   hosts: phoenix_group
   become: true
   gather_facts: true
+  tags:
+    - phoenix_docker
 
   pre_tasks:
     - name: Load the inventory and the secrets
       ansible.builtin.import_tasks: tasks/phoenix_inputs.yml
-      tags:
-        - phoenix_docker
 
   roles:
     - role: jacobpevans.observability.phoenix_docker
-      tags:
-        - phoenix_docker

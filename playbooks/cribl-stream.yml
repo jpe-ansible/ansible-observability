@@ -16,42 +16,39 @@
 
 # One node restarts at a time. Two plays rather than `serial`, because the role
 # reads its render files from the first host of the play.
-# The role and post-task own their tags so tagged runs still gather host facts.
 - name: Configure Cribl Stream on the first node
   hosts: cribl_stream_group[0]
   become: true
   gather_facts: true
   any_errors_fatal: true
+  tags:
+    - cribl_stream
   roles:
     - role: jacobpevans.observability.cribl_stream
-      tags:
-        - cribl_stream
   post_tasks:
     - name: Wait until the first node takes data again
       ansible.builtin.wait_for:
         host: 127.0.0.1
         port: "{{ cribl_stream_otel_port | trim | int }}"
         timeout: 180
-      tags:
-        - cribl_stream
 
 - name: Configure Cribl Stream on the other nodes
   hosts: cribl_stream_group[1:]
   become: true
   gather_facts: true
+  tags:
+    - cribl_stream
   roles:
     - role: jacobpevans.observability.cribl_stream
-      tags:
-        - cribl_stream
 
 - name: Install unpoller
   hosts: cribl_stream_group
   become: true
   gather_facts: true
+  tags:
+    - unpoller
   roles:
     - role: jacobpevans.observability.unpoller
-      tags:
-        - unpoller
 
 - name: Install the Cribl packs
   hosts: cribl_stream_group

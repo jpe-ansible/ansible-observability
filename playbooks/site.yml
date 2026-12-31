@@ -38,41 +38,37 @@
   ansible.builtin.import_playbook: home-pages.yml
 
 # Grafana with its dashboards and alerts, and the VictoriaMetrics it reads.
-# Roles and tasks own their tags so tagged runs still gather host facts.
 - name: Configure Grafana
   hosts: grafana_group
   become: true
   gather_facts: true
+  tags:
+    - grafana
+    - monitoring
 
   pre_tasks:
     - name: Load the inventory and the login client's secret
       ansible.builtin.import_tasks: tasks/grafana_inputs.yml
-      tags:
-        - grafana
-        - monitoring
 
   roles:
     - role: jacobpevans.observability.grafana_stack
-      tags:
-        - grafana
-        - monitoring
 
-  # The Grafana and monitoring tags select these includes, so each needs the condition beside `never`.
+  # The play's own tags reach these tasks too, so `never` needs the condition beside it.
   post_tasks:
     - name: Recreate the containers on request
       ansible.builtin.include_role:
         name: jacobpevans.observability.grafana_stack
         tasks_from: restart
         apply:
-          tags: [grafana_stack_restart, grafana, monitoring]
+          tags: [grafana_stack_restart]
       when: "'grafana_stack_restart' in ansible_run_tags"
-      tags: [never, grafana_stack_restart, grafana, monitoring]
+      tags: [never, grafana_stack_restart]
 
     - name: Report the state of the alerts on request
       ansible.builtin.include_role:
         name: jacobpevans.observability.grafana_stack
         tasks_from: alert_status
         apply:
-          tags: [grafana_alert_status, grafana, monitoring]
+          tags: [grafana_alert_status]
       when: "'grafana_alert_status' in ansible_run_tags"
-      tags: [never, grafana_alert_status, grafana, monitoring]
+      tags: [never, grafana_alert_status]
