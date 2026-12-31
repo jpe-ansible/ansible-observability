@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.26.0...v0.27.0) (2026-12-31)
+
+
+### Features
+
+* **prometheus:** log in to the Home Assistant scrape ([#93](https://github.com/jpe-ansible/ansible-observability/issues/93)) ([4e7fb7a](https://github.com/jpe-ansible/ansible-observability/commit/4e7fb7ab03fb18bfe34a8a3a8ecb4eb83317d71e))
+
 ## [0.26.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.25.0...v0.26.0) (2026-12-31)
 
 
