@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.27.0...v0.28.0) (2026-12-31)
+
+
+### Features
+
+* **langfuse:** add a play that renews the Redis password ([#69](https://github.com/jpe-ansible/ansible-observability/issues/69)) ([0be9448](https://github.com/jpe-ansible/ansible-observability/commit/0be944874677f72d3f141d7c9575a0d94f91b853))
+
 ## [0.27.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.26.0...v0.27.0) (2026-12-31)
 
 
