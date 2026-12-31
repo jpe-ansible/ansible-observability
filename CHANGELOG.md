@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.28.0...v0.29.0) (2026-12-31)
+
+
+### Features
+
+* **baseline:** cover every managed guest ([#82](https://github.com/jpe-ansible/ansible-observability/issues/82)) ([d03e89d](https://github.com/jpe-ansible/ansible-observability/commit/d03e89d2eaf024b7094d3af9f03c6b1f1a07626f))
+
 ## [0.28.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.27.0...v0.28.0) (2026-12-31)
 
 
