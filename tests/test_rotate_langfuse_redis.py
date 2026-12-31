@@ -62,10 +62,9 @@ def test_check_run_changes_nothing_and_shows_no_value(tmp_path, stored, report):
     compose = tmp_path / "docker-compose.yml"
     compose.write_text(yaml.safe_dump({"services": {"langfuse-worker": worker}}))
     before = compose.read_bytes()
-    guest = {"ansible_connection": "local", "ansible_python_interpreter": sys.executable}
-    inventory = tmp_path / "hosts.yml"
-    inventory.write_text(yaml.safe_dump({"langfuse_group": {"hosts": {"langfuse-test": guest}}}))
     variables = {
+        "ansible_connection": "local",
+        "ansible_python_interpreter": sys.executable,
         "ansible_become": False,
         "rotate_langfuse_data_dir": str(tmp_path),
     }
@@ -75,7 +74,7 @@ def test_check_run_changes_nothing_and_shows_no_value(tmp_path, stored, report):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         run = subprocess.run(
-            ["ansible-playbook", "-i", inventory, PLAYBOOK, "--check", "--diff", "-vvv", "-e", json.dumps(variables)],
+            ["ansible-playbook", "-i", "localhost,", PLAYBOOK, "--check", "--diff", "-vvv", "-e", json.dumps(variables)],
             cwd=ROOT,
             env=os.environ
             | {
