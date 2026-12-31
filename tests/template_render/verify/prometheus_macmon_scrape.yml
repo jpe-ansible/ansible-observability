@@ -101,11 +101,12 @@
       ansible.builtin.assert:
         quiet: true
         that:
-          - "'authorization' not in (_rendered.scrape_configs | selectattr('job_name', 'equalto', 'home_assistant') | first)"
+          - "'authorization' not in _without_token"
           - _with_token.authorization.credentials == 'example-token'
       vars:
         bao_apps_secrets:
           prometheus_homeassistant_token: example-token
+        _without_token: "{{ _rendered.scrape_configs | selectattr('job_name', 'equalto', 'home_assistant') | first }}"
         _with_token: >-
           {{ (lookup('template', _pst_tpl) | from_yaml).scrape_configs
              | selectattr('job_name', 'equalto', 'home_assistant') | first }}
