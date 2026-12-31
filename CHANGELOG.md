@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.2](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.1...v0.22.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ansible:** read host facts in every run ([#85](https://github.com/jpe-ansible/ansible-observability/issues/85)) ([d3896a5](https://github.com/jpe-ansible/ansible-observability/commit/d3896a5a4dd06604382b31b7243db8e84e3987ab))
+
 ## [0.22.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.0...v0.22.1) (2026-12-30)
 
 
