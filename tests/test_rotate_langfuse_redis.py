@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -110,3 +111,12 @@ def test_only_the_report_shows_its_output():
                 yield task["name"]
 
     assert list(shown(play["tasks"])) == ["Report what the run did"]
+
+
+@pytest.mark.parametrize(
+    ("line", "found"),
+    [('requirepass "a+b/c="\n', ["a+b/c="]), ("requirepass a+b/c=\n", ["a+b/c="]), ("# requirepass a\n", []), ("", [])],
+)
+def test_the_password_line_of_redis_is_read_exactly(line, found):
+    pattern = re.search(r"regex_findall\('(.+?)', true\)", PLAYBOOK.read_text())[1]
+    assert re.findall(pattern, f"maxmemory 1gb\n{line}save 60 1\n", re.MULTILINE) == found
