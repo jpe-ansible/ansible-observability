@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.23.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.2...v0.23.0) (2026-12-31)
+
+
+### Features
+
+* **prometheus:** scrape comin on both Macs ([#86](https://github.com/jpe-ansible/ansible-observability/issues/86)) ([c0bc5e7](https://github.com/jpe-ansible/ansible-observability/commit/c0bc5e7af395f34ee8f8524c59b658586ac0c0bb))
+
+
+### Bug Fixes
+
+* **cribl_edge:** keep the access lines of agent calls ([#88](https://github.com/jpe-ansible/ansible-observability/issues/88)) ([5c74c28](https://github.com/jpe-ansible/ansible-observability/commit/5c74c2857b516fb9a7f96ab579e849518e338d59))
+
 ## [0.22.2](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.1...v0.22.2) (2026-12-31)
 
 
