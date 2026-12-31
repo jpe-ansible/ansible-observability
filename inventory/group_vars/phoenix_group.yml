@@ -1,6 +1,10 @@
 ---
 # Our values for jacobpevans.observability.phoenix_docker.
 
+# The container's log lines go to the port of the service logs.
+syslog_forwarder_program_names:
+  - phoenix
+
 # The version that runs. The role declares a newer major, which rewrites the tables.
 phoenix_docker_image: "arizephoenix/phoenix:version-20.27.0"
 

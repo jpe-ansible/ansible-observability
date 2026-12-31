@@ -3,6 +3,9 @@
 # and unpoller, and dryvist.homelab.cribl_packs. A secret that is missing stops
 # the run instead of giving an empty credential.
 
+systemd_restart_policy_services:
+  - cribl
+
 # --- Installation ---------------------------------------------------------------
 
 cribl_stream_tarball_url: "{{ cribl_tarball_url }}"
