@@ -19,5 +19,13 @@ cribl_edge_langfuse_public_key: "{{ cribl_langfuse_public_key }}"
 cribl_edge_langfuse_secret_key: "{{ cribl_langfuse_secret_key }}"
 cribl_edge_phoenix_api_key: "{{ cribl_phoenix_api_key }}"
 
-# 1 keeps every access line of the ingress; the role's default keeps one in ten.
-cribl_edge_traefik_success_sample_rate: 1
+# Calls to the agents keep their access line; other successful requests reach Splunk as sums per minute.
+cribl_edge_traefik_keep_raw_regex: '"[A-Z]+ \/a2a\/hermes\/'
+
+# The list lives in the Stream role, so both ways to Splunk mask the same credentials.
+cribl_edge_secret_redaction_rules: >-
+  {{ (lookup('ansible.builtin.file',
+             lookup('ansible.builtin.first_found',
+                    files=['ansible_collections/jacobpevans/observability/roles/cribl_stream/defaults/main/20-splunk-hec-routing.yml'],
+                    paths=lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')))
+      | from_yaml).cribl_stream_secret_redaction_rules }}

@@ -86,6 +86,31 @@
           Expected two role-labelled macmon scrapes at the default metrics port.
           Rendered: {{ _jobs }}
 
+    - name: Assert comin is scraped on both Macs at its own port
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _comin | length == 1
+          - _comin[0].static_configs | map(attribute='targets') | flatten
+            == ['mac-primary.example.invalid:4243', 'mac-secondary.example.invalid:4243']
+          - _comin[0].static_configs | map(attribute='labels.accelerator') | list == ['mac-primary', 'mac-secondary']
+      vars:
+        _comin: "{{ _rendered.scrape_configs | selectattr('job_name', 'equalto', 'comin') | list }}"
+
+    - name: Assert the Home Assistant scrape logs in only when the store has its token
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - "'authorization' not in _without_token"
+          - _with_token.authorization.credentials == 'example-token'
+      vars:
+        bao_apps_secrets:
+          prometheus_homeassistant_token: example-token
+        _without_token: "{{ _rendered.scrape_configs | selectattr('job_name', 'equalto', 'home_assistant') | first }}"
+        _with_token: >-
+          {{ (lookup('template', _pst_tpl) | from_yaml).scrape_configs
+             | selectattr('job_name', 'equalto', 'home_assistant') | first }}
+
     - name: Assert the shared model's request counts come from the gate on the primary Mac
       ansible.builtin.assert:
         quiet: true

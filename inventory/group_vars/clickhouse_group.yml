@@ -1,0 +1,25 @@
+---
+# Our values for jacobpevans.observability.clickhouse_docker.
+
+clickhouse_docker_host: "{{ container_ip }}"
+clickhouse_docker_http_port: "{{ tofu_data.constants.service_ports.clickhouse_http }}"
+clickhouse_docker_native_port: "{{ tofu_data.constants.service_ports.clickhouse_native }}"
+clickhouse_docker_prometheus_port: "{{ tofu_data.constants.service_ports.clickhouse_metrics | default(9363) }}"
+
+# The data lies on its own mount, not below the directory of the compose file.
+clickhouse_docker_ch_data_dir: /var/lib/clickhouse
+
+clickhouse_docker_app_password: "{{ bao_clickhouse_secrets.APP_PASSWORD }}"
+clickhouse_docker_grafana_password: "{{ bao_clickhouse_secrets.GRAFANA_PASSWORD }}"
+clickhouse_docker_hyperdx_password: "{{ bao_clickhouse_secrets.HYPERDX_PASSWORD }}"
+clickhouse_docker_splunk_password: "{{ bao_clickhouse_secrets.SPLUNK_PASSWORD }}"
+clickhouse_docker_cribl_password: "{{ bao_clickhouse_secrets.CRIBL_PASSWORD }}"
+clickhouse_docker_wall_reader_password: "{{ bao_clickhouse_secrets.WALL_READER_PASSWORD }}"
+
+# The wall's container has no fixed address, so its reader may connect from its network.
+clickhouse_docker_wall_gateway_cidr: "{{ tofu_data.vlan_cidrs.apps }}"
+
+clickhouse_docker_otelcol_http_port: "{{ tofu_data.constants.service_ports.otel_traces_http }}"
+clickhouse_docker_otelcol_remote_write_url: >-
+  http://{{ grafana_hostname }}.{{ tofu_data.domain }}:{{
+  tofu_data.constants.service_ports.victoriametrics }}/api/v1/write

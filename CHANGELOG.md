@@ -1,5 +1,88 @@
 # Changelog
 
+## [0.27.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.26.0...v0.27.0) (2026-12-31)
+
+
+### Features
+
+* **prometheus:** log in to the Home Assistant scrape ([#93](https://github.com/jpe-ansible/ansible-observability/issues/93)) ([4e7fb7a](https://github.com/jpe-ansible/ansible-observability/commit/4e7fb7ab03fb18bfe34a8a3a8ecb4eb83317d71e))
+
+## [0.26.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.25.0...v0.26.0) (2026-12-31)
+
+
+### Features
+
+* deploy ClickHouse and Langfuse from the collection ([#68](https://github.com/jpe-ansible/ansible-observability/issues/68)) ([4d329a0](https://github.com/jpe-ansible/ansible-observability/commit/4d329a0cd8c4f174ce17d280f70b3f309fa03b20))
+
+## [0.25.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.24.0...v0.25.0) (2026-12-31)
+
+
+### Features
+
+* **prometheus:** keep the package metrics of the guests ([#84](https://github.com/jpe-ansible/ansible-observability/issues/84)) ([7518edc](https://github.com/jpe-ansible/ansible-observability/commit/7518edc6b8015fdbb757195ba89c3187b3e56539))
+
+## [0.24.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.23.0...v0.24.0) (2026-12-31)
+
+
+### Features
+
+* **inventory:** share the rclone version ([#62](https://github.com/jpe-ansible/ansible-observability/issues/62)) ([0525e56](https://github.com/jpe-ansible/ansible-observability/commit/0525e56f4bf23a14197ad628c333e2ae2f2e420a))
+
+## [0.23.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.2...v0.23.0) (2026-12-31)
+
+
+### Features
+
+* **prometheus:** scrape comin on both Macs ([#86](https://github.com/jpe-ansible/ansible-observability/issues/86)) ([c0bc5e7](https://github.com/jpe-ansible/ansible-observability/commit/c0bc5e7af395f34ee8f8524c59b658586ac0c0bb))
+
+
+### Bug Fixes
+
+* **cribl_edge:** keep the access lines of agent calls ([#88](https://github.com/jpe-ansible/ansible-observability/issues/88)) ([5c74c28](https://github.com/jpe-ansible/ansible-observability/commit/5c74c2857b516fb9a7f96ab579e849518e338d59))
+
+## [0.22.2](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.1...v0.22.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ansible:** read host facts in every run ([#85](https://github.com/jpe-ansible/ansible-observability/issues/85)) ([d3896a5](https://github.com/jpe-ansible/ansible-observability/commit/d3896a5a4dd06604382b31b7243db8e84e3987ab))
+
+## [0.22.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.0...v0.22.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** take ansible.utils from its git source ([#80](https://github.com/jpe-ansible/ansible-observability/issues/80)) ([095fb10](https://github.com/jpe-ansible/ansible-observability/commit/095fb10fed0398b8aa5ac00b00b8678895173473))
+
+## [0.22.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.21.1...v0.22.0) (2026-12-30)
+
+
+### Features
+
+* add cAdvisor and Grafana plugin sync plays ([#78](https://github.com/jpe-ansible/ansible-observability/issues/78)) ([b48a14d](https://github.com/jpe-ansible/ansible-observability/commit/b48a14ddf7ad897923206ce45652c682cc4942a6))
+* **observability:** add cAdvisor and Grafana plugin sync plays ([b48a14d](https://github.com/jpe-ansible/ansible-observability/commit/b48a14ddf7ad897923206ce45652c682cc4942a6))
+
+## [0.21.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.21.0...v0.21.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **renovate:** read the Phoenix image tags ([#74](https://github.com/jpe-ansible/ansible-observability/issues/74)) ([f87a341](https://github.com/jpe-ansible/ansible-observability/commit/f87a3415c573b1b6fdc6b132ed1af543a5e00432))
+
+## [0.21.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.20.0...v0.21.0) (2026-12-29)
+
+
+### Features
+
+* **phoenix:** add the play for the trace store ([#72](https://github.com/jpe-ansible/ansible-observability/issues/72)) ([3798583](https://github.com/jpe-ansible/ansible-observability/commit/3798583b44389e8fd535fe740f3820e762e56107))
+
+## [0.20.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.19.0...v0.20.0) (2026-12-29)
+
+
+### Features
+
+* **cribl_edge:** use the credential rules of Cribl Stream ([#70](https://github.com/jpe-ansible/ansible-observability/issues/70)) ([892d4bb](https://github.com/jpe-ansible/ansible-observability/commit/892d4bb78afd7af570e8909901bde2af6bc3f354))
+
 ## [0.19.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.18.0...v0.19.0) (2026-12-29)
 
 

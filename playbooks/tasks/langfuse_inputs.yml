@@ -1,0 +1,39 @@
+---
+# Gives the Langfuse host the published inventory, its secrets and the router's
+# model registry. It only reads: no secret is made here.
+
+# A value that goes through hostvars twice does not resolve, so this is a fact.
+- name: Give the host the published inventory
+  ansible.builtin.set_fact:
+    tofu_data: "{{ hostvars['localhost'].tofu_data }}"
+
+- name: Read the Langfuse secrets from OpenBao
+  ansible.builtin.include_role:
+    name: dryvist.homelab.openbao_secrets
+  vars:
+    openbao_secrets_fail_when_unavailable: true
+    openbao_secrets_fail_on_missing_credentials: true
+    openbao_secrets_strict_reads: true
+    openbao_secrets_domains:
+      - name: apps
+        paths:
+          - apps/authelia
+          - apps/langfuse
+      - name: local-llm
+        paths:
+          - ai/langfuse
+
+# apps/authelia also holds the secrets of other login clients; the host gets only its own.
+- name: Publish the secrets to the host
+  ansible.builtin.set_fact:
+    bao_langfuse_secrets: >-
+      {{ secrets['local-llm']
+         | combine(secrets['apps'] | dict2items
+                   | selectattr('key', 'in', ['authelia_oidc_langfuse_client_secret', 'langfuse_llm_router_key'])
+                   | items2dict) }}
+  vars:
+    secrets: "{{ hostvars['localhost'].openbao_secrets_by_domain }}"
+  no_log: true
+
+- name: Load the model registry
+  ansible.builtin.import_tasks: model_registry.yml

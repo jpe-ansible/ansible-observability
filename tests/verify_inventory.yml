@@ -191,6 +191,7 @@
         that:
           - settings_read.results | selectattr('msg', 'search', 'is not (set|seeded)') | length == 4
           - ansible_play_hosts_all == ['edge-a']
+          - cribl_edge_secret_redaction_rules | selectattr('replaceExpr', 'search', 'authkey') | list | length == 1
           - cribl_edge_tarball_url is match('http://192\.0\.2\.19:9000/splunk-addons/infra/cribl-.+-linux-x64\.tgz$')
           - cribl_packs_object_storage_base_url == 'http://192.0.2.19:9000/splunk-addons/cribl-packs'
 
@@ -221,6 +222,30 @@
       vars:
         cribl_stream_otel_collector_enabled: true
 
+- name: Verify what the Phoenix role reads
+  hosts: phoenix_group
+  gather_facts: false
+  tasks:
+    - name: Load the inputs without a secret store
+      block:
+        - name: Run the inputs step
+          ansible.builtin.include_tasks: ../playbooks/tasks/phoenix_inputs.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Require the stop, the host, its address and its ports
+      ansible.builtin.assert:
+        that:
+          - stopped_without_secrets | default(false)
+          - ansible_play_hosts_all == ['traces-b']
+          - phoenix_docker_hostname == 'phoenix.apps.example.test'
+          - phoenix_docker_web_port == 6006
+          - phoenix_docker_grpc_port == 4317
+          - phoenix_docker_metrics_port == 9091
+          - phoenix_docker_postgres_exporter_port == 9187
+
 - name: Verify what the Prometheus roles read
   hosts: prometheus_group
   gather_facts: false
@@ -239,7 +264,7 @@
         that:
           - stopped_without_secrets | default(false)
           - ansible_play_hosts_all == ['prometheus']
-          - scraped | length == 22
+          - scraped | length == 24
           - prometheus_guest_scrape_meta['nix-a'].address == '192.0.2.21'
           - "'nix-a' not in groups['vms']"
           - scraped is superset(['nix-a', 'linux-a', 'gpu-a'])

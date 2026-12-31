@@ -22,6 +22,9 @@
 - name: Deploy Cribl Edge
   ansible.builtin.import_playbook: cribl-edge.yml
 
+- name: Deploy Phoenix
+  ansible.builtin.import_playbook: phoenix.yml
+
 - name: Deploy Cribl Stream
   ansible.builtin.import_playbook: cribl-stream.yml
 
@@ -33,6 +36,9 @@
 
 - name: Deploy the home pages and the wall
   ansible.builtin.import_playbook: home-pages.yml
+
+- name: Deploy ClickHouse and Langfuse
+  ansible.builtin.import_playbook: llm-observability.yml
 
 # Grafana with its dashboards and alerts, and the VictoriaMetrics it reads.
 - name: Configure Grafana

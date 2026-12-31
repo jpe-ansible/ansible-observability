@@ -1,0 +1,9 @@
+---
+# Object-storage target for the Grafana plugin mirror. The preflight reads the
+# bucket key from OpenBao.
+object_storage_bucket: splunk-addons
+s3_env:
+  AWS_ACCESS_KEY_ID: "{{ openbao_secrets_by_domain['splunk_addons_s3'].AWS_ACCESS_KEY_ID }}"
+  AWS_SECRET_ACCESS_KEY: "{{ openbao_secrets_by_domain['splunk_addons_s3'].AWS_SECRET_ACCESS_KEY }}"
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ENDPOINT_URL: "{{ object_storage_url }}"

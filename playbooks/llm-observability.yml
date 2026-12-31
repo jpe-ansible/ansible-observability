@@ -1,0 +1,36 @@
+---
+# ClickHouse with its trace collector, and Langfuse. site.yml loads the inventory first.
+
+- name: Configure ClickHouse
+  hosts: clickhouse_group
+  become: true
+  gather_facts: false
+  tags:
+    - clickhouse
+
+  pre_tasks:
+    - name: Load the inventory and the ClickHouse passwords
+      ansible.builtin.import_tasks: tasks/clickhouse_inputs.yml
+
+  roles:
+    - role: jacobpevans.observability.clickhouse_docker
+
+- name: Configure Langfuse
+  hosts: langfuse_group
+  become: true
+  gather_facts: false
+  tags:
+    - langfuse
+
+  pre_tasks:
+    - name: Load the inventory, the secrets and the model registry
+      ansible.builtin.import_tasks: tasks/langfuse_inputs.yml
+
+    - name: Check the values whose absence the role does not report
+      ansible.builtin.import_tasks: tasks/verify_langfuse_values.yml
+
+    - name: Name the settings this run changes
+      ansible.builtin.import_tasks: tasks/langfuse_changes.yml
+
+  roles:
+    - role: jacobpevans.observability.langfuse_docker

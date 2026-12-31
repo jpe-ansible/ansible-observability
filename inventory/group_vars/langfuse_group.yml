@@ -1,0 +1,62 @@
+---
+# Our values for jacobpevans.observability.langfuse_docker.
+
+# Langfuse keeps its data in the ClickHouse of its own stack.
+langfuse_docker_clickhouse_endpoint: embedded
+
+langfuse_docker_web_port: "{{ tofu_data.constants.service_ports.langfuse_web }}"
+langfuse_docker_hostname: "langfuse.{{ ingress_domain }}"
+
+langfuse_docker_auth_custom_name: Authelia
+langfuse_docker_auth_custom_issuer: "https://authelia.{{ ingress_domain }}"
+langfuse_docker_auth_custom_client_secret: >-
+  {{ bao_langfuse_secrets.authelia_oidc_langfuse_client_secret | default('') }}
+
+# The object store behind the ingress takes 4 reads and 4 writes at once from Langfuse.
+langfuse_docker_s3_endpoint: "https://s3.{{ ingress_domain }}"
+langfuse_docker_s3_bucket: langfuse
+langfuse_docker_s3_region: us-east-1
+langfuse_docker_s3_access_key_id: "{{ bao_langfuse_secrets.LANGFUSE_S3_ACCESS_KEY_ID | default('') }}"
+langfuse_docker_s3_secret_access_key: "{{ bao_langfuse_secrets.LANGFUSE_S3_SECRET_ACCESS_KEY | default('') }}"
+langfuse_docker_s3_concurrent_reads: 4
+langfuse_docker_s3_concurrent_writes: 4
+
+langfuse_docker_postgres_password: "{{ bao_langfuse_secrets.LANGFUSE_POSTGRES_PASSWORD }}"
+langfuse_docker_clickhouse_password: "{{ bao_langfuse_secrets.LANGFUSE_CLICKHOUSE_PASSWORD }}"
+langfuse_docker_redis_auth: "{{ bao_langfuse_secrets.redis_auth }}"
+
+# The role compares these three with the files on the host and stops at a difference.
+langfuse_docker_nextauth_secret: "{{ bao_langfuse_secrets.nextauth_secret }}"
+langfuse_docker_salt: "{{ bao_langfuse_secrets.salt }}"
+langfuse_docker_encryption_key: "{{ bao_langfuse_secrets.encryption_key }}"
+
+langfuse_docker_init_org: homelab
+langfuse_docker_init_project: homelab
+langfuse_docker_init_user_email: "{{ bao_langfuse_secrets.LANGFUSE_INIT_USER_EMAIL }}"
+langfuse_docker_init_user_password: "{{ bao_langfuse_secrets.LANGFUSE_INIT_USER_PASSWORD }}"
+langfuse_docker_init_public_key: "{{ bao_langfuse_secrets.LANGFUSE_PUBLIC_KEY }}"
+langfuse_docker_init_secret_key: "{{ bao_langfuse_secrets.LANGFUSE_SECRET_KEY }}"
+
+langfuse_docker_router_base_url: "https://llm.{{ ingress_domain }}/v1"
+langfuse_docker_router_secret_key: "{{ bao_langfuse_secrets.langfuse_llm_router_key }}"
+
+# The local models get a price and a judge may name any model of the router.
+# Only the fields the role reads: others hold expressions that resolve on the router alone.
+langfuse_docker_model_registry: >-
+  {%- set models = [] -%}
+  {%- for model in llm_router_model_registry -%}
+  {%- set entry = {'client_model_id': model.client_model_id, 'tier': model.tier} -%}
+  {%- for field in ['route_group', 'stable_aliases'] if field in model -%}
+  {%- set _ = entry.update({field: model[field]}) -%}
+  {%- endfor -%}
+  {%- set _ = models.append(entry) -%}
+  {%- endfor -%}
+  {{ models }}
+langfuse_docker_local_tiers: "{{ llm_router_local_registry_tiers }}"
+
+# Datasets and evaluators are found again by these names.
+langfuse_docker_stage0_dataset_name: systemone-typed-decisions-stage0
+langfuse_docker_stage0_evaluator_name: System One typed decisions
+
+# Where the controller keeps its copy of the router's model registry.
+model_registry_checkout: "{{ playbook_dir }}/../.ansible/ansible-llm"
