@@ -40,14 +40,15 @@
         bao_local_llm_secrets: "{{ hostvars['localhost'].openbao_secrets_by_domain['local-llm'] }}"
       no_log: true
 
+# The role owns its tag so a tag-only run still gathers host facts.
 - name: Configure Cribl Edge
   hosts: cribl_edge
   become: true
   gather_facts: true
-  tags:
-    - cribl_edge
   roles:
     - role: dryvist.homelab.cribl_edge
+      tags:
+        - cribl_edge
 
 - name: Install the packs of Cribl Edge
   hosts: cribl_edge

@@ -7,6 +7,39 @@
 - name: Load the sample inventory
   ansible.builtin.import_playbook: ../inventory/load_tofu.yml
 
+- name: Verify tagged plays gather their own facts
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Require fact gathering plays to leave tags off the play and disable the fact cache
+      ansible.builtin.assert:
+        that:
+          - >-
+            fact_gathering_plays | map(attribute='name') | list == [
+            'Configure Cribl Edge',
+            'Configure Cribl Stream on the first node',
+            'Configure Cribl Stream on the other nodes',
+            'Install unpoller',
+            'Deploy cAdvisor on Docker guests',
+            'Configure Phoenix',
+            'Configure Grafana'
+            ]
+          - fact_gathering_plays | selectattr('tags', 'defined') | list == []
+          - >-
+            ansible_config | regex_search('(?m)^fact_caching(?:_connection|_timeout)?\s*=')
+            is none
+      vars:
+        ansible_config: "{{ lookup('ansible.builtin.file', '../ansible.cfg') }}"
+        fact_gathering_plays: >-
+          {{ (
+            (lookup('ansible.builtin.file', '../playbooks/cribl-edge.yml') | from_yaml)
+            + (lookup('ansible.builtin.file', '../playbooks/cribl-stream.yml') | from_yaml)
+            + (lookup('ansible.builtin.file', '../playbooks/network-monitoring.yml') | from_yaml)
+            + (lookup('ansible.builtin.file', '../playbooks/phoenix.yml') | from_yaml)
+            + (lookup('ansible.builtin.file', '../playbooks/site.yml') | from_yaml)
+          ) | selectattr('gather_facts') | list }}
+
 - name: Verify how the list of watched services is made
   hosts: localhost
   connection: local
