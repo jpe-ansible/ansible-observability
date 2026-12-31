@@ -95,6 +95,10 @@ prometheus_stack_extra_scrape_configs: |
     scrape_interval: 60s
     scheme: https
     metrics_path: /api/prometheus
+  {% if bao_apps_secrets.prometheus_homeassistant_token | default('', true) | length > 0 %}
+    authorization:
+      credentials: {{ bao_apps_secrets.prometheus_homeassistant_token | to_json }}
+  {% endif %}
     static_configs:
       - targets: ["hass.{{ ingress_domain }}"]
   # The metrics of the GitHub Actions runner listener, the source for its queue
