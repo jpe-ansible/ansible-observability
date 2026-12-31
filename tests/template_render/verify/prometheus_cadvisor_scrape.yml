@@ -301,6 +301,19 @@
           node_textfile_scrape_error, and must not match node_textfile_mtime_seconds.
         success_msg: Declared serving metrics and textfile error signal kept.
 
+    - name: Guest keep regex keeps the package metrics that the guest alerts read
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - >-
+            ['apt_upgrades_pending', 'apt_package_cache_timestamp_seconds']
+            | reject('search', _keep_re) | list | length == 0
+          - "'apt_autoremove_pending' | regex_search(_keep_re) is none"
+        fail_msg: >-
+          guest_node_exporter_keep_metrics must match the pending upgrade count
+          and the package list timestamp, and no other apt_* family.
+        success_msg: Package metrics kept, others dropped.
+
     - name: Guest keep regex keeps the blocked and running process counts
       ansible.builtin.assert:
         quiet: true
