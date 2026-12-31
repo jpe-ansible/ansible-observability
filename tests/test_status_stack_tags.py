@@ -68,8 +68,10 @@ def test_cadvisor_play_keeps_docker_scope_tags_and_collection_role():
     assert play["hosts"] == "docker_vms:docker_group"
     assert play["become"] is True
     assert play["gather_facts"] is True
-    assert _tags(play["tags"]) == {"cadvisor", "baseline"}
-    assert play["roles"] == [{"role": "jacobpevans.observability.cadvisor"}]
+    assert "tags" not in play
+    assert play["roles"] == [
+        {"role": "jacobpevans.observability.cadvisor", "tags": ["cadvisor", "baseline"]}
+    ]
 
 
 def test_gatus_tag_reaches_only_gatus_component_tasks():
