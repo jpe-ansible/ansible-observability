@@ -38,7 +38,7 @@
             + (lookup('ansible.builtin.file', '../playbooks/network-monitoring.yml') | from_yaml)
             + (lookup('ansible.builtin.file', '../playbooks/phoenix.yml') | from_yaml)
             + (lookup('ansible.builtin.file', '../playbooks/site.yml') | from_yaml)
-          ) | selectattr('gather_facts') | list }}
+          ) | selectattr('gather_facts', 'defined') | selectattr('gather_facts') | list }}
 
 - name: Verify how the list of watched services is made
   hosts: localhost
