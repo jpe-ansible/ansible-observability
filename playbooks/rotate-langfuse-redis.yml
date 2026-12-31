@@ -1,0 +1,168 @@
+---
+# Renews the password of Langfuse's Redis. No other playbook imports it.
+#
+# The store holds the new password before a file names it. When a run stops in
+# between, Langfuse keeps running on the previous one or waits for Redis; the
+# next run finds store and compose file different, makes no new password and
+# brings the stored one into the files and the containers. A run that finds no
+# password in the store only stores today's.
+#
+# Redis restarts and saves its queues while it stops, up to five minutes.
+- name: Start the wall-clock budget
+  ansible.builtin.import_playbook: dryvist.homelab.converge_gate
+
+- name: Load infrastructure inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Require the Langfuse guest
+  hosts: localhost
+  become: false
+  gather_facts: false
+  tasks:
+    - name: Require one Langfuse guest
+      ansible.builtin.assert:
+        that: groups['langfuse_group'] | default([]) | length == 1
+        fail_msg: The inventory needs one host in langfuse_group.
+        quiet: true
+
+- name: Renew the Redis password of Langfuse
+  hosts: langfuse_group
+  become: true
+  gather_facts: false
+  # Nearly every task holds the password, so the whole play hides its output.
+  no_log: true
+  vars:
+    rotate_langfuse_data_dir: /opt/langfuse
+    rotate_langfuse_worker: >-
+      {{ (rotate_langfuse_compose.content | b64decode | from_yaml).services['langfuse-worker'].environment }}
+    # Compose writes a dollar sign as two.
+    rotate_langfuse_live: {redis_auth: "{{ rotate_langfuse_worker.REDIS_AUTH | replace('$$', '$') }}"}
+    rotate_langfuse_password: >-
+      {{ (rotate_langfuse_new if rotate_langfuse_due else rotate_langfuse_stored).redis_auth }}
+    openbao_secrets_seed_path: ai/langfuse
+    openbao_secrets_seed_token: "{{ lookup('env', 'OPENBAO_SEED_WRITER_TOKEN') }}"
+    openbao_secrets_seed_expected_writer_policy: ansible-converge
+    # That token is one login per run, living to the ceiling of its role, 4 h.
+    openbao_secrets_seed_writer_max_ttl: 14400
+  tasks:
+    - name: Read the password Langfuse runs with
+      ansible.builtin.slurp:
+        src: "{{ rotate_langfuse_data_dir }}/docker-compose.yml"
+      register: rotate_langfuse_compose
+
+    - name: Choose the password in the store
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false
+      block:
+        - name: Read the stored password, or store today's when there is none
+          ansible.builtin.include_role:
+            name: dryvist.homelab.openbao_secrets
+            tasks_from: seed_generated
+          vars:
+            openbao_secrets_seed_fields: "{{ rotate_langfuse_live | dict2items(key_name='name') }}"
+            openbao_secrets_seed_register: rotate_langfuse_stored
+
+        # Due only when store and Langfuse already agree and nothing was stored just now.
+        - name: Decide whether this run makes a new password
+          ansible.builtin.set_fact:
+            rotate_langfuse_due: >-
+              {{ openbao_secrets_seed_desired | length == 0 and rotate_langfuse_stored == rotate_langfuse_live }}
+
+        - name: Make a new password in the store
+          ansible.builtin.include_role:
+            name: dryvist.homelab.openbao_secrets
+            tasks_from: seed_generated
+          vars:
+            openbao_secrets_seed_fields: [{name: redis_auth, length: 40}]
+            openbao_secrets_seed_rotate_fields: [redis_auth]
+            openbao_secrets_seed_register: rotate_langfuse_new
+          when: rotate_langfuse_due | bool
+
+    - name: Bring the stored password into the files of Langfuse
+      when:
+        - not ansible_check_mode
+        - rotate_langfuse_password != rotate_langfuse_live.redis_auth
+      block:
+        - name: Require passwords that need no quoting
+          ansible.builtin.assert:
+            that: item is match('^[A-Za-z0-9+/=_-]{20,}$')
+            quiet: true
+          loop: ["{{ rotate_langfuse_password }}", "{{ rotate_langfuse_live.redis_auth }}"]
+
+        # The compose file comes last: it is what the next run compares with the store.
+        - name: Find the configuration of Redis
+          ansible.builtin.stat:
+            path: "{{ rotate_langfuse_data_dir }}/redis.conf"
+          register: rotate_langfuse_redis_conf
+
+        - name: Read the configuration of Redis
+          ansible.builtin.slurp:
+            src: "{{ rotate_langfuse_data_dir }}/redis.conf"
+          register: rotate_langfuse_redis_text
+          when: rotate_langfuse_redis_conf.stat.exists
+
+        # A run that stopped between the two files leaves the stored one here already.
+        - name: Require that Redis is set to the previous or the stored password there
+          ansible.builtin.assert:
+            that: >-
+              rotate_langfuse_redis_text.content | b64decode | regex_findall('^requirepass\s+"?([^"\s]+)"?\s*$', true)
+              in [[rotate_langfuse_live.redis_auth], [rotate_langfuse_password]]
+            quiet: true
+          when: rotate_langfuse_redis_conf.stat.exists
+
+        - name: Write the password into the files
+          ansible.builtin.replace:
+            path: "{{ rotate_langfuse_data_dir }}/{{ item }}"
+            regexp: "{{ rotate_langfuse_live.redis_auth | regex_escape }}"
+            replace: "{{ rotate_langfuse_password }}"
+          loop: "{{ (['redis.conf'] if rotate_langfuse_redis_conf.stat.exists else []) + ['docker-compose.yml'] }}"
+
+        - name: Start Langfuse with its files
+          community.docker.docker_compose_v2:
+            project_src: "{{ rotate_langfuse_data_dir }}"
+            pull: never
+            wait: true
+            wait_timeout: 540
+
+    - name: Prove that Langfuse works with the stored password
+      when: not ansible_check_mode
+      block:
+        - name: Ask Redis with the stored and the previous password
+          community.docker.docker_compose_v2_exec:
+            project_src: "{{ rotate_langfuse_data_dir }}"
+            service: redis
+            # Reads the password from its input, so it is in no process list.
+            argv: [sh, -c, IFS= read -r REDISCLI_AUTH; export REDISCLI_AUTH; exec redis-cli ping]
+            stdin: "{{ item.password }}"
+            tty: false
+          loop:
+            - {password: "{{ rotate_langfuse_password }}", accepted: true}
+            - password: "{{ rotate_langfuse_live.redis_auth }}"
+              accepted: "{{ rotate_langfuse_password == rotate_langfuse_live.redis_auth }}"
+          register: rotate_langfuse_ping
+          changed_when: false
+          failed_when: >-
+            (rotate_langfuse_ping.stdout | trim == 'PONG') != (item.accepted | bool)
+            or (rotate_langfuse_ping.stdout ~ rotate_langfuse_ping.stderr) is not search('PONG|NOAUTH')
+
+        - name: Require that the worker reaches Redis and takes jobs
+          ansible.builtin.uri:
+            url: http://127.0.0.1:3030/api/health?failIfQueueConsumptionStuck=true
+          register: rotate_langfuse_worker_health
+          until: rotate_langfuse_worker_health.status == 200
+          retries: 24
+          delay: 5
+
+    - name: Report what the run did
+      ansible.builtin.debug:
+        msg: >-
+          {{ 'Check run, nothing changed. A real run: ' if ansible_check_mode else '' }}{{
+             'new password made and in use' if rotate_langfuse_due
+             else 'stored password brought into Langfuse' if rotate_langfuse_stored != rotate_langfuse_live
+             else 'first run, the password in use is stored, nothing renewed' }}
+      no_log: false
+
+- name: Enforce the wall-clock budget
+  ansible.builtin.import_playbook: dryvist.homelab.converge_gate
