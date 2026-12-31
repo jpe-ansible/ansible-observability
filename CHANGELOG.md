@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.23.0...v0.24.0) (2026-12-31)
+
+
+### Features
+
+* **inventory:** share the rclone version ([#62](https://github.com/jpe-ansible/ansible-observability/issues/62)) ([0525e56](https://github.com/jpe-ansible/ansible-observability/commit/0525e56f4bf23a14197ad628c333e2ae2f2e420a))
+
 ## [0.23.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.22.2...v0.23.0) (2026-12-31)
 
 
