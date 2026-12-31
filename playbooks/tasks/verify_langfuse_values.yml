@@ -1,0 +1,42 @@
+---
+# The role runs without these values and reports nothing, so the run stops here.
+
+- name: Require the login through Authelia
+  ansible.builtin.assert:
+    that:
+      - langfuse_docker_oidc_enabled | bool
+      - langfuse_docker_auth_custom_issuer | length > 0
+      - langfuse_docker_auth_custom_client_secret | length > 0
+    fail_msg: The login through Authelia would be switched off. Set its issuer and its client secret.
+    quiet: true
+
+# A judge may only name a model of the registry.
+- name: Require what prices and judges are reconciled from
+  ansible.builtin.assert:
+    that:
+      - langfuse_docker_native_evaluation_enabled | bool
+      - langfuse_docker_model_registry | length > 0
+      - langfuse_docker_local_tiers | length > 0
+      - langfuse_docker_model_prices | length > 0
+    fail_msg: Judges and prices would not be reconciled. Load the model registry and its local tiers.
+    quiet: true
+
+- name: Require the object store and the embedded ClickHouse
+  ansible.builtin.assert:
+    that:
+      - langfuse_docker_s3_endpoint | length > 0
+      - langfuse_docker_s3_bucket | length > 0
+      - langfuse_docker_s3_region | length > 0
+      - langfuse_docker_s3_access_key_id | length > 0
+      - langfuse_docker_s3_secret_access_key | length > 0
+      - langfuse_docker_clickhouse_endpoint == 'embedded'
+    fail_msg: Langfuse would lose sight of its stored traces. Set all S3 values and keep ClickHouse embedded.
+    quiet: true
+
+- name: Require the limit of requests to the object store
+  ansible.builtin.assert:
+    that:
+      - langfuse_docker_s3_concurrent_reads | int == 4
+      - langfuse_docker_s3_concurrent_writes | int == 4
+    fail_msg: The object store takes 4 reads and 4 writes at once from Langfuse; the role's defaults are higher.
+    quiet: true

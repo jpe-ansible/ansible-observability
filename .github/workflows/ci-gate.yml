@@ -59,7 +59,9 @@ jobs:
         env:
           TOFU_INVENTORY_PATH: ${{ github.workspace }}/tests/fixtures/inventory.json
           PROXMOX_SUBDOMAIN: apps.example.test
-        run: ansible-playbook tests/verify_inventory.yml
+        run: |
+          ansible-playbook tests/verify_inventory.yml
+          ansible-playbook tests/verify_llm_observability.yml
 
       - name: Verify the rendered configurations
         env:
