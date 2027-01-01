@@ -69,11 +69,12 @@
       vars:
         cribl_stream_github_events_enabled: false
 
-    - name: Assert the guest filter keeps the state of systemd units and no other systemd metric
+    - name: Assert the guest filter keeps the state and the count of systemd units and no other systemd metric
       ansible.builtin.assert:
         quiet: true
         that:
           - "'node_systemd_unit_state' is match(_keep)"
+          - "'node_systemd_units' is match(_keep)"
           - "'node_systemd_foo' is not match(_keep)"
       vars:
         _keep: "^(?:{{ guest_node_exporter_keep_metrics | join('|') }})$"
