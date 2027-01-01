@@ -1,0 +1,14 @@
+---
+# Sets `addon_mirror_to_sync` to the entries of `addon_mirror_desired` whose object
+# is not in `addon_mirror_keys` or whose version differs from `addon_mirror_published`.
+- name: Keep the artifacts with a missing object or another published version
+  ansible.builtin.set_fact:
+    addon_mirror_to_sync: >-
+      {%- set drifted = [] -%}
+      {%- for artifact in addon_mirror_desired
+          if (addon_mirror_object_storage_prefix ~ '/' ~ artifact.name ~ '.' ~ addon_mirror_extension)
+             not in addon_mirror_keys
+          or addon_mirror_published.get(artifact.name, {}).version | default('') != artifact.desired_version -%}
+      {%- set _ = drifted.append(artifact) -%}
+      {%- endfor -%}
+      {{ drifted }}

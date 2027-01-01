@@ -17,13 +17,14 @@
     openbao_secrets_active_groups: []
 
 # Without this, an absent `aws` surfaces as rc=2 from every object-storage
-# command, which the tag-query validation below reports as an object-storage
+# command, which reads as an object-storage
 # fault - sending the reader to check connectivity, credentials, and bucket
 # existence, none of which are wrong. Fail once, here, naming the real cause.
 - name: Look for the object-storage client
   ansible.builtin.command:
     cmd: aws --version
   changed_when: false
+  check_mode: false
   failed_when: false
   register: s3_client_preflight
 
@@ -48,6 +49,7 @@
   environment: "{{ s3_env }}"
   register: object_storage_versioning
   changed_when: false
+  check_mode: false
   no_log: true
 
 - name: Require object-storage version history for stable artifact keys
@@ -59,6 +61,11 @@
       version-free artifact keys rely on native object VersionId history for
       rollback and audit.
     quiet: true
+
+- name: Remove the downloads of an interrupted run
+  ansible.builtin.file:
+    path: "{{ addon_mirror_sync_tmpdir }}"
+    state: absent
 
 - name: Ensure temporary download directory exists
   ansible.builtin.file:

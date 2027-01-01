@@ -3,8 +3,7 @@
 # catalog (active, catalog-distributed plugins from the vendor org, plus
 # plugins at or above a download threshold and explicit extra IDs), mirrors each plugin
 # zip into object storage (RustFS) at a version-free key, and publishes a
-# manifest the `grafana_stack` role installs from. It uses version-free object
-# keys, `channel=latest`/`version` tags, and a published manifest.json.
+# manifest.json with each version, which the `grafana_stack` role installs from.
 #
 # Plugins reuse the `splunk-addons` bucket under a `grafana-plugins/` prefix.
 #
@@ -12,8 +11,8 @@
 # `grafana_plugins_pinned_versions` is mirrored at that version instead of the
 # catalog's latest.
 #
-# Idempotent: skips the download+upload when object storage's `version` tag
-# already matches the resolved version.
+# Idempotent: skips the download+upload when the published manifest
+# already holds the resolved version.
 #
 # Credentials: the OpenBao login of the runner reads the key of the bucket.
 #
@@ -47,8 +46,6 @@
     addon_mirror_object_storage_prefix: grafana-plugins
     addon_mirror_sync_tmpdir: "{{ grafana_plugins_sync_tmpdir }}"
     addon_mirror_extension: zip
-    addon_mirror_label: Grafana plugin
-    addon_mirror_fail_open: "{{ grafana_plugins_sync_fail_open | default(true) }}"
     addon_mirror_discover_tasks: "{{ playbook_dir }}/tasks/sync-grafana-plugins/discover-and-resolve.yml"
 
   tasks:
