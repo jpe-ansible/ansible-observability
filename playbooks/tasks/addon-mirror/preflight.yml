@@ -16,50 +16,20 @@
     openbao_secrets_domain_groups: {}
     openbao_secrets_active_groups: []
 
-# Without this, an absent `aws` surfaces as rc=2 from every object-storage
-# command, which reads as an object-storage
-# fault - sending the reader to check connectivity, credentials, and bucket
-# existence, none of which are wrong. Fail once, here, naming the real cause.
-- name: Look for the object-storage client
-  ansible.builtin.command:
-    cmd: aws --version
-  changed_when: false
-  check_mode: false
-  failed_when: false
-  register: s3_client_preflight
+- name: Read the versioning state of the bucket
+  amazon.aws.s3_bucket_info:
+    name: "{{ object_storage_bucket }}"
+    bucket_facts:
+      bucket_versioning: true
+  register: addon_mirror_bucket
 
-- name: Assert the object-storage client is installed
+- name: Require version history for the stable object keys
   ansible.builtin.assert:
     that:
-      - s3_client_preflight.rc == 0
+      - addon_mirror_bucket.buckets | map(attribute='bucket_versioning.Status') | list == ['Enabled']
     fail_msg: >-
-      `aws` is not on PATH. Every object-storage command below would exit 2
-      ("executable not found"), which reads as an object-storage fault but
-      is not one. Install the AWS CLI into the dev shell and re-run.
-    quiet: true
-
-- name: Query object-storage bucket versioning
-  ansible.builtin.command:
-    argv:
-      - aws
-      - s3api
-      - get-bucket-versioning
-      - --bucket
-      - "{{ object_storage_bucket }}"
-  environment: "{{ s3_env }}"
-  register: object_storage_versioning
-  changed_when: false
-  check_mode: false
-  no_log: true
-
-- name: Require object-storage version history for stable artifact keys
-  ansible.builtin.assert:
-    that:
-      - (object_storage_versioning.stdout | default('{}', true) | from_json).Status | default('') == 'Enabled'
-    fail_msg: >-
-      Bucket {{ object_storage_bucket }} must have S3 versioning enabled. Stable,
-      version-free artifact keys rely on native object VersionId history for
-      rollback and audit.
+      Bucket {{ object_storage_bucket }} must have versioning enabled. An object keeps
+      its key when a new version replaces it, so the version history is the way back.
     quiet: true
 
 - name: Remove the downloads of an interrupted run

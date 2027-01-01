@@ -28,12 +28,17 @@
   gather_facts: false
   become: false
   tags: [grafana_plugins]
-  vars_files:
-    - vars/addon-mirror.yml
+  module_defaults:
+    group/amazon.aws.aws:
+      endpoint_url: "{{ object_storage_url }}"
+      region: us-east-1
+      access_key: "{{ openbao_secrets_by_domain['splunk_addons_s3'].AWS_ACCESS_KEY_ID }}"
+      secret_key: "{{ openbao_secrets_by_domain['splunk_addons_s3'].AWS_SECRET_ACCESS_KEY }}"
   vars:
     # The inventory sets ansible_become for every host; the controller has no sudo.
     ansible_become: false
     grafana_plugins_api: https://grafana.com/api
+    object_storage_bucket: splunk-addons
     grafana_plugins_vendor_org: grafana
     grafana_plugins_min_downloads: 1000000
     # Plugins mirrored regardless of organisation or download count.

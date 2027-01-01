@@ -1,44 +1,24 @@
 ---
 - name: List the mirrored objects
-  ansible.builtin.command:
-    argv:
-      - aws
-      - s3api
-      - list-objects-v2
-      - --bucket
-      - "{{ object_storage_bucket }}"
-      - --prefix
-      - "{{ addon_mirror_object_storage_prefix }}/"
-      - --query
-      - Contents[].Key
-      - --output
-      - json
-  environment: "{{ s3_env }}"
+  amazon.aws.s3_object_info:
+    bucket_name: "{{ object_storage_bucket }}"
+    prefix: "{{ addon_mirror_object_storage_prefix }}/"
   register: addon_mirror_objects
-  changed_when: false
-  check_mode: false
 
 - name: Read the published manifest
-  ansible.builtin.command:
-    argv:
-      - aws
-      - s3
-      - cp
-      - "s3://{{ object_storage_bucket }}/{{ addon_mirror_object_storage_prefix }}/manifest.json"
-      - "-"
-  environment: "{{ s3_env }}"
+  amazon.aws.s3_object:
+    bucket: "{{ object_storage_bucket }}"
+    object: "{{ addon_mirror_object_storage_prefix }}/manifest.json"
+    mode: getstr
   register: addon_mirror_existing_manifest
   changed_when: false
-  check_mode: false
-  when: >-
-    (addon_mirror_object_storage_prefix ~ '/manifest.json')
-    in (addon_mirror_objects.stdout | from_json | default([], true))
+  when: addon_mirror_object_storage_prefix ~ '/manifest.json' in addon_mirror_objects.s3_keys
 
 - name: Select the artifacts that need a sync
   ansible.builtin.include_tasks: select-drifted.yml
   vars:
-    addon_mirror_keys: "{{ addon_mirror_objects.stdout | from_json | default([], true) }}"
-    addon_mirror_published: "{{ addon_mirror_existing_manifest.stdout | default('{}', true) | from_json }}"
+    addon_mirror_keys: "{{ addon_mirror_objects.s3_keys }}"
+    addon_mirror_published: "{{ addon_mirror_existing_manifest.contents | default('{}') | from_json }}"
 
 - name: Download, upload and publish the drifted artifacts
   when:
@@ -65,27 +45,20 @@
       register: addon_mirror_checksums
 
     - name: Upload the downloaded artifact assets to object storage
-      ansible.builtin.command:
-        argv:
-          - aws
-          - s3
-          - cp
-          - --recursive
-          - --no-progress
-          - --exclude
-          - "*"
-          - --include
-          - "*.{{ addon_mirror_extension }}"
-          - "{{ addon_mirror_sync_tmpdir }}/"
-          - "s3://{{ object_storage_bucket }}/{{ addon_mirror_object_storage_prefix }}/"
-      environment: "{{ s3_env }}"
-      changed_when: true
+      amazon.aws.s3_object:
+        bucket: "{{ object_storage_bucket }}"
+        object: "{{ addon_mirror_object_storage_prefix }}/{{ item.name }}.{{ addon_mirror_extension }}"
+        src: "{{ addon_mirror_sync_tmpdir }}/{{ item.name }}.{{ addon_mirror_extension }}"
+        mode: put
+      loop: "{{ addon_mirror_to_sync }}"
+      loop_control:
+        label: "{{ item.name }}"
 
     # Published entries that this run does not replace stay in the manifest.
     - name: Build manifest (name → {version, key, sha256})
       ansible.builtin.set_fact:
         addon_mirror_manifest: >-
-          {{ addon_mirror_manifest | default(addon_mirror_existing_manifest.stdout | default('{}', true) | from_json)
+          {{ addon_mirror_manifest | default(addon_mirror_existing_manifest.contents | default('{}') | from_json)
              | combine({item.item.name: {
                'version': item.item.desired_version,
                'key': addon_mirror_object_storage_prefix ~ '/' ~ item.item.name ~ '.' ~ addon_mirror_extension,
@@ -96,16 +69,11 @@
         label: "{{ item.item.name }}"
 
     - name: Publish manifest.json to object storage
-      ansible.builtin.command:
-        argv:
-          - aws
-          - s3
-          - cp
-          - "-"
-          - "s3://{{ object_storage_bucket }}/{{ addon_mirror_object_storage_prefix }}/manifest.json"
-        stdin: "{{ addon_mirror_manifest | to_nice_json }}"
-      environment: "{{ s3_env }}"
-      changed_when: true
+      amazon.aws.s3_object:
+        bucket: "{{ object_storage_bucket }}"
+        object: "{{ addon_mirror_object_storage_prefix }}/manifest.json"
+        content: "{{ addon_mirror_manifest | to_nice_json }}"
+        mode: put
 
 - name: Summary
   ansible.builtin.debug:
