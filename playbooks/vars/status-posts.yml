@@ -1,0 +1,189 @@
+---
+status_post_reports:
+  - id: gpu
+    title: Local LLM target crossed, 1 h
+    period: 1h
+    mode: change
+    daily_digest_time: null
+    timezone: America/New_York
+    line_group: accelerator
+    line_format: &gpu_line >-
+      %(group)s: %(running)s of %(slots)s at once (%(share)s), peak %(peak)s
+      · nothing running %(idle)s · evals %(evals)s
+    metrics:
+      # The first row sets the mark and picks the lines: share of the lane's target.
+      - id: target
+        component: lanes
+        query: >-
+          (100 * avg_over_time(sum by (accelerator) (llm:requests_running)[1h:1m])
+          / on (accelerator) llm:requests_running_target)
+        by: accelerator
+        green: 100
+        # Two marks only, so a change post means the target was crossed.
+        bands: [0, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+        dashboard: local-llm-scoreboard
+      - id: running
+        component: lanes
+        query: avg_over_time(sum by (accelerator) (llm:requests_running)[1h:1m])
+        by: accelerator
+        decimals: 1
+      - id: peak
+        component: lanes
+        query: max_over_time(sum by (accelerator) (llm:requests_running)[1h:1m])
+        by: accelerator
+        decimals: 0
+      - id: slots
+        component: lanes
+        query: max by (accelerator) (accelerator:serving_slots)
+        by: accelerator
+        decimals: 0
+      - id: share
+        component: lanes
+        query: >-
+          (100 * avg_over_time(sum by (accelerator) (llm:requests_running)[1h:1m])
+          / on (accelerator) max by (accelerator) (accelerator:serving_slots))
+        by: accelerator
+        unit: "%"
+        decimals: 0
+      # Share of the time in which the lane ran no request at all.
+      - id: idle
+        component: lanes
+        query: 100 * avg_over_time((sum by (accelerator) (llm:requests_running) == bool 0)[1h:1m])
+        by: accelerator
+        unit: "%"
+        decimals: 0
+        higher_is_better: false
+      - id: evals
+        component: lanes
+        query: >-
+          (100 * avg_over_time(sum by (accelerator) (llm:eval_requests_running)[1h:1m])
+          / on (accelerator) (avg_over_time(sum by (accelerator) (llm:requests_running)[1h:1m]) > 0))
+        by: accelerator
+        unit: "%"
+        decimals: 0
+
+  - id: gpu-daily
+    title: Local LLM requests running, 24 h
+    period: 24h
+    mode: daily
+    daily_digest_time: "07:13"
+    timezone: America/New_York
+    window: previous-utc-day
+    line_group: accelerator
+    line_format: *gpu_line
+    metrics:
+      - id: target
+        component: lanes
+        query: >-
+          (100 * avg_over_time(sum by (accelerator) (llm:requests_running)[24h:1m])
+          / on (accelerator) llm:requests_running_target)
+        by: accelerator
+        green: 100
+        dashboard: local-llm-scoreboard
+      - id: running
+        component: lanes
+        query: avg_over_time(sum by (accelerator) (llm:requests_running)[24h:1m])
+        by: accelerator
+        decimals: 1
+      - id: peak
+        component: lanes
+        query: max_over_time(sum by (accelerator) (llm:requests_running)[24h:1m])
+        by: accelerator
+        decimals: 0
+      - id: slots
+        component: lanes
+        query: max by (accelerator) (accelerator:serving_slots)
+        by: accelerator
+        decimals: 0
+      - id: share
+        component: lanes
+        query: >-
+          (100 * avg_over_time(sum by (accelerator) (llm:requests_running)[24h:1m])
+          / on (accelerator) max by (accelerator) (accelerator:serving_slots))
+        by: accelerator
+        unit: "%"
+        decimals: 0
+      # Share of the time in which the lane ran no request at all.
+      - id: idle
+        component: lanes
+        query: 100 * avg_over_time((sum by (accelerator) (llm:requests_running) == bool 0)[24h:1m])
+        by: accelerator
+        unit: "%"
+        decimals: 0
+        higher_is_better: false
+      - id: evals
+        component: lanes
+        query: >-
+          (100 * avg_over_time(sum by (accelerator) (llm:eval_requests_running)[24h:1m])
+          / on (accelerator) (avg_over_time(sum by (accelerator) (llm:requests_running)[24h:1m]) > 0))
+        by: accelerator
+        unit: "%"
+        decimals: 0
+
+  - id: tracker
+    title: Tracker status
+    period: 24h
+    mode: daily
+    daily_digest_time: "07:13"
+    timezone: America/New_York
+    metrics:
+      - component: Vikunja
+        label: "open tasks:"
+        query: sum(vikunja_open_tasks)
+        green: 4000
+        higher_is_better: false
+        sparkline: true
+      - component: Vikunja
+        label: "open over 90 days:"
+        query: 'sum(vikunja_open_tasks_by_age{age="gt_90d"})'
+        green: 400
+        higher_is_better: false
+      - component: Vikunja
+        label: "created in 24 h:"
+        query: sum(vikunja_tasks_created_24h)
+        green: 100
+        higher_is_better: false
+      - component: Vikunja
+        label: "done in 24 h:"
+        query: sum(vikunja_tasks_done_24h)
+        green: 50
+        sparkline: true
+      - component: Zammad
+        label: "open tickets:"
+        query: sum(zammad_open_tickets)
+        green: 500
+        higher_is_better: false
+        sparkline: true
+      - component: Zammad
+        label: "open over 7 days:"
+        query: 'sum(zammad_open_tickets_by_age{age=~"7d_30d|30d_90d|gt_90d"})'
+        green: 300
+        higher_is_better: false
+      - component: Zammad
+        label: "closed in 24 h:"
+        query: sum(zammad_tickets_closed_24h)
+        green: 50
+        sparkline: true
+
+  - id: pull-request
+    title: Pull-request status
+    period: 24h
+    mode: daily
+    daily_digest_time: "07:13"
+    timezone: America/New_York
+    source: github
+    metrics:
+      - id: open
+        terms: "is:pr is:open archived:false"
+        component: open
+        label: "pull requests:"
+        green: 30
+        higher_is_better: false
+      - id: merged
+        terms: "is:pr is:merged"
+        component: merged
+        label: "in the last 24 h:"
+      - id: jobs
+        query_env: STATUS_JOBS_QUERY
+        component: Hermes
+        label: "cron runs, last hour:"

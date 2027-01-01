@@ -32,6 +32,7 @@ Two tags act only when a run names them: `grafana_stack_restart` recreates Grafa
 - `playbooks/site.yml`: every play of the group. One app: `--tags <tag>`.
 - `playbooks/upgrade.yml`: upgrades the packages of our guests one after another and stops at the first that fails.
 - `playbooks/rotate-langfuse-redis.yml`: renews the password of Langfuse's Redis. Its first run only stores the one in use.
+- `playbooks/status-post.yml`: posts one report of `playbooks/vars/status-posts.yml` to the chat channel, chosen with `-e status_post=<id>`.
 - `playbooks/tasks/`: reads the secrets that an app needs, and no others.
 - `inventory/`: which groups of guests belong here, and our values in `group_vars/`. The loader comes from `homelab-contracts`.
 - `requirements.yml`: the collections and their versions.

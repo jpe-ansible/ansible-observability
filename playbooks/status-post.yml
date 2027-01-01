@@ -1,0 +1,34 @@
+---
+# One status-post engine. Report data lives in vars/status-posts.yml; the
+# selected entry supplies the title, metrics, period and render mode.
+- name: Render one status report and publish it through the alert hub
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_become: false
+    ansible_python_interpreter: auto_silent
+    status_post_name: "{{ status_post | default(lookup('env', 'STATUS_POST'), true) }}"
+    status_post_metrics_url: "{{ lookup('env', 'STATUS_METRICS_URL') }}"
+    status_post_channel: "{{ lookup('env', 'STATUS_CHANNEL') }}"
+    status_post_ingress_domain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
+    status_post_dashboard_base: "https://grafana.{{ status_post_ingress_domain }}"
+    pr_status_github_api: https://api.github.com
+    pr_status_github_mint_mount: github
+    pr_status_bao_addr: "{{ lookup('env', 'BAO_ADDR') }}"
+    pr_status_bao_token: >-
+      {{ lookup('env', 'BAO_TOKEN') | default(lookup('env', 'VAULT_TOKEN'), true) }}
+    pr_status_env_token: "{{ lookup('env', 'PR_CENSUS_GITHUB_TOKEN') }}"
+  tasks:
+    - name: Select and validate the status report
+      ansible.builtin.import_tasks: tasks/status-post-select-report.yml
+
+    - name: Query GitHub status sources
+      ansible.builtin.import_tasks: tasks/status-post-query-github.yml
+
+    - name: Query Prometheus metrics
+      ansible.builtin.import_tasks: tasks/status-post-query-metrics.yml
+
+    - name: Render and post the status report
+      ansible.builtin.import_tasks: tasks/status-post-render-post.yml
