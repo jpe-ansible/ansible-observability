@@ -10,6 +10,7 @@
   loop_control:
     loop_var: status_post_row
     label: "{{ status_post_row.component }} {{ status_post_row.label | default('') }}"
+  check_mode: false
   changed_when: false
   failed_when: false
   no_log: true
@@ -27,6 +28,7 @@
   loop_control:
     loop_var: status_post_row
     label: "{{ status_post_row.component }} {{ status_post_row.label | default('') }}"
+  check_mode: false
   changed_when: false
   failed_when: false
   no_log: true
@@ -47,6 +49,7 @@
   loop_control:
     loop_var: status_post_row
     label: "{{ status_post_row.component }} {{ status_post_row.label | default('') }}"
+  check_mode: false
   changed_when: false
   failed_when: false
   no_log: true
