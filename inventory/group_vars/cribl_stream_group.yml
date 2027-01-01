@@ -75,6 +75,8 @@ cribl_stream_vikunja_task_events_enabled: "{{ cribl_stream_vikunja_task_events_p
 cribl_stream_vikunja_task_activity_slack_webhook_key: vikunja-activity
 cribl_stream_vikunja_task_activity_slack_url: >-
   {{ (bao_slack_webhooks | default({}, true)).get(cribl_stream_vikunja_task_activity_slack_webhook_key, '') }}
+# Comments of the tracker's automation accounts post no line.
+cribl_stream_vikunja_task_activity_muted_commenters: "^(bot-|svc-|(hermes|ai_jobs|openhands)$)"
 
 cribl_stream_github_events_enabled: false
 cribl_stream_github_events_queue_url: >-
