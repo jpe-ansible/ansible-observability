@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.29.1...v0.30.0) (2027-01-01)
+
+
+### Features
+
+* **status-post:** post the status reports from here ([#99](https://github.com/jpe-ansible/ansible-observability/issues/99)) ([db680d7](https://github.com/jpe-ansible/ansible-observability/commit/db680d7fb894d1be346b23f1e31fd34701795a5d))
+
 ## [0.29.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.29.0...v0.29.1) (2027-01-01)
 
 
