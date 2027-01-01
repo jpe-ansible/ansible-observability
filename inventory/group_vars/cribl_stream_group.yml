@@ -60,6 +60,22 @@ cribl_stream_nautobot_drift_hec_token: "{{ bao_apps_secrets.nautobot_drift_hec_t
 # Set only while the senders change to a new shared token.
 cribl_stream_splunk_hec_second_token: "{{ lookup('env', 'SPLUNK_HEC_TOKEN_SECOND') | default('', true) }}"
 
+# The tracker's task events. The sender signs in with the password of the leaf
+# below; the source is on once that password is in the store.
+cribl_stream_vikunja_task_events_leaf:
+  service: vikunja
+  instance: task-events
+  access: rw
+cribl_stream_vikunja_task_events_password: >-
+  {{ bao_apps_secrets[cribl_stream_vikunja_task_events_leaf | combine({'kind': 'PASSWORD'})
+                      | dryvist.homelab.secret_path('field')] | default('', true) }}
+cribl_stream_vikunja_task_events_enabled: "{{ cribl_stream_vikunja_task_events_password | length > 0 }}"
+
+# Each task event also posts one line to Slack once the webhook of this name is in the store.
+cribl_stream_vikunja_task_activity_slack_webhook_key: vikunja-activity
+cribl_stream_vikunja_task_activity_slack_url: >-
+  {{ (bao_slack_webhooks | default({}, true)).get(cribl_stream_vikunja_task_activity_slack_webhook_key, '') }}
+
 cribl_stream_github_events_enabled: false
 cribl_stream_github_events_queue_url: >-
   {{ bao_apps_secrets.queue_url
