@@ -17,7 +17,7 @@ cribl_stream_admin_password: >-
 # --- Metrics --------------------------------------------------------------------
 
 # renovate: datasource=github-releases depName=unpoller/unpoller
-unpoller_version: "5.13.6"
+unpoller_version: "5.14.0"
 
 # unpoller listens on this port and Cribl Stream's scraper reads it there.
 unpoller_metrics_port: 9130
