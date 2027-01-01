@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.29.0...v0.29.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **grafana-plugins:** decide the mirror sync from the published manifest ([#98](https://github.com/jpe-ansible/ansible-observability/issues/98)) ([bb1d00b](https://github.com/jpe-ansible/ansible-observability/commit/bb1d00bcc8ee0ffe31723a56286e6c8e436c26f0))
+
 ## [0.29.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.28.0...v0.29.0) (2026-12-31)
 
 
