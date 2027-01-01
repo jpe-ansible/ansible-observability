@@ -1,31 +1,15 @@
 ---
 - name: List the mirrored objects after the sync
-  ansible.builtin.command:
-    argv:
-      - aws
-      - s3api
-      - list-objects-v2
-      - --bucket
-      - "{{ object_storage_bucket }}"
-      - --prefix
-      - "{{ addon_mirror_object_storage_prefix }}/"
-      - --query
-      - Contents[].Key
-      - --output
-      - json
-  environment: "{{ s3_env }}"
+  amazon.aws.s3_object_info:
+    bucket_name: "{{ object_storage_bucket }}"
+    prefix: "{{ addon_mirror_object_storage_prefix }}/"
   register: addon_mirror_final_objects
-  changed_when: false
 
 - name: Read the published manifest after the sync
-  ansible.builtin.command:
-    argv:
-      - aws
-      - s3
-      - cp
-      - "s3://{{ object_storage_bucket }}/{{ addon_mirror_object_storage_prefix }}/manifest.json"
-      - "-"
-  environment: "{{ s3_env }}"
+  amazon.aws.s3_object:
+    bucket: "{{ object_storage_bucket }}"
+    object: "{{ addon_mirror_object_storage_prefix }}/manifest.json"
+    mode: getstr
   register: addon_mirror_final_manifest
   changed_when: false
 
@@ -36,12 +20,12 @@
       - >-
         addon_mirror_entry.key | default('')
         == addon_mirror_object_storage_prefix ~ '/' ~ item.name ~ '.' ~ addon_mirror_extension
-      - addon_mirror_entry.key | default('') in addon_mirror_final_objects.stdout | from_json
+      - addon_mirror_entry.key | default('') in addon_mirror_final_objects.s3_keys
       - addon_mirror_entry.sha256 | default('') | length == 64
     fail_msg: "{{ item.name }} {{ item.desired_version }} is not published: {{ addon_mirror_entry }}"
     quiet: true
   vars:
-    addon_mirror_entry: "{{ (addon_mirror_final_manifest.stdout | from_json).get(item.name, {}) }}"
+    addon_mirror_entry: "{{ (addon_mirror_final_manifest.contents | from_json).get(item.name, {}) }}"
   loop: "{{ addon_mirror_desired }}"
   loop_control:
     label: "{{ item.name }}"
