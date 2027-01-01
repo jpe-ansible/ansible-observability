@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.30.1...v0.31.0) (2027-01-01)
+
+
+### Features
+
+* **prometheus:** keep the count of systemd units per state ([#105](https://github.com/jpe-ansible/ansible-observability/issues/105)) ([fc30f6d](https://github.com/jpe-ansible/ansible-observability/commit/fc30f6de121961ac78a6b1f783b628b6789661b8))
+
 ## [0.30.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.30.0...v0.30.1) (2027-01-01)
 
 
