@@ -66,6 +66,7 @@
   loop_control:
     loop_var: pr_status_census_org
     label: "{{ pr_status_census_org }}"
+  check_mode: false
   changed_when: false
   failed_when: false
   no_log: true
@@ -142,6 +143,7 @@
   loop: "{{ pr_status_owners | default([]) }}"
   loop_control:
     label: "{{ item }}"
+  check_mode: false
   changed_when: false
   no_log: true
   when: status_post_report.source | default('prometheus') == 'github'
@@ -163,6 +165,7 @@
   loop: "{{ pr_status_owners | default([]) }}"
   loop_control:
     label: "{{ item }}"
+  check_mode: false
   changed_when: false
   no_log: true
   when: status_post_report.source | default('prometheus') == 'github'
@@ -183,6 +186,7 @@
     url: "{{ status_post_metrics_url }}/api/v1/query?query={{ pr_status_jobs_terms | urlencode }}"
     method: GET
   register: pr_status_jobs_read
+  check_mode: false
   changed_when: false
   failed_when: false
   no_log: true

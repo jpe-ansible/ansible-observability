@@ -25,6 +25,7 @@
   until: status_metric_scale_read.status | default(0) | int == 200
   retries: 3
   delay: 5
+  check_mode: false
   changed_when: false
 
 # The block is the text between the ```yaml fence and the closing fence.

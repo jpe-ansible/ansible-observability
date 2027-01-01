@@ -87,4 +87,5 @@
         from zoneinfo import ZoneInfo;
         print(datetime.now(timezone.utc).astimezone(ZoneInfo("America/New_York")).strftime("%H:%M"))
   register: status_post_eastern_clock
+  check_mode: false
   changed_when: false
