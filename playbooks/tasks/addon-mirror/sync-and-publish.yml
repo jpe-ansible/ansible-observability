@@ -72,6 +72,10 @@
           - cp
           - --recursive
           - --no-progress
+          - --exclude
+          - "*"
+          - --include
+          - "*.{{ addon_mirror_extension }}"
           - "{{ addon_mirror_sync_tmpdir }}/"
           - "s3://{{ object_storage_bucket }}/{{ addon_mirror_object_storage_prefix }}/"
       environment: "{{ s3_env }}"

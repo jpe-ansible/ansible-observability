@@ -14,7 +14,7 @@
     grafana_plugins_desired: >-
       {{ grafana_plugins_desired + [{
         'name': item.slug,
-        'desired_version': grafana_plugins_version,
+        'desired_version': grafana_plugins_version | string,
         'asset_url': grafana_plugins_api ~ '/plugins/' ~ item.slug
                      ~ '/versions/' ~ grafana_plugins_version ~ '/download',
       }] }}
