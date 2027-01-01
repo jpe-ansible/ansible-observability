@@ -96,3 +96,4 @@ guest_node_exporter_keep_metrics:
   - apt_upgrades_pending
   - apt_package_cache_timestamp_seconds
   - node_systemd_unit_state
+  - node_systemd_units
