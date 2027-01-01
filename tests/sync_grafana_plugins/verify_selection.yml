@@ -49,6 +49,12 @@
         versionDistributionType: catalog
         orgSlug: vendororg
         downloads: 9000000
+      - slug: vendororg-preview-app
+        version: 7.0.0-pre-1a2b3c
+        status: active
+        versionDistributionType: catalog
+        orgSlug: vendororg
+        downloads: 9000000
   tasks:
     - name: Select plugins with no pins
       ansible.builtin.include_tasks: ../../playbooks/tasks/sync-grafana-plugins/select-catalog-plugins.yml
@@ -110,3 +116,26 @@
           - "'community-paid-panel' not in grafana_plugins_desired | map(attribute='name') | list"
         fail_msg: "unexpected extra selection: {{ grafana_plugins_desired }}"
         success_msg: extra selection is correct
+
+    - name: Select the drifted artifacts
+      ansible.builtin.include_tasks: ../../playbooks/tasks/addon-mirror/select-drifted.yml
+      vars:
+        addon_mirror_object_storage_prefix: mirror
+        addon_mirror_extension: zip
+        addon_mirror_desired:
+          - {name: current, desired_version: 1.0.0}
+          - {name: outdated, desired_version: 2.0.0}
+          - {name: lost-object, desired_version: 3.0.0}
+          - {name: new, desired_version: 4.0.0}
+        addon_mirror_keys: [mirror/current.zip, mirror/outdated.zip]
+        addon_mirror_published:
+          current: {version: 1.0.0}
+          outdated: {version: 1.9.0}
+          lost-object: {version: 3.0.0}
+
+    - name: Only outdated, lost and new artifacts are synced
+      ansible.builtin.assert:
+        that:
+          - addon_mirror_to_sync | map(attribute='name') | list == ['outdated', 'lost-object', 'new']
+        fail_msg: "unexpected drift: {{ addon_mirror_to_sync }}"
+        success_msg: drift selection is correct
