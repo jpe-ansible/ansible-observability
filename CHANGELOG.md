@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.6](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.5...v0.32.6) (2027-01-02)
+
+
+### Bug Fixes
+
+* **inventory:** load the network list with a read-only login ([#123](https://github.com/jpe-ansible/ansible-observability/issues/123)) ([15c6770](https://github.com/jpe-ansible/ansible-observability/commit/15c67709568b67b9655ce954a28eeefd599cbcbb))
+
 ## [0.32.5](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.4...v0.32.5) (2027-01-02)
 
 
