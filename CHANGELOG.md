@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.4](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.3...v0.32.4) (2027-01-02)
+
+
+### Bug Fixes
+
+* **grafana-plugins:** upload with the options the object store supports ([#119](https://github.com/jpe-ansible/ansible-observability/issues/119)) ([a939202](https://github.com/jpe-ansible/ansible-observability/commit/a93920233ab716145e78eda30139bed5fc54dd54))
+
 ## [0.32.3](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.2...v0.32.3) (2027-01-02)
 
 
