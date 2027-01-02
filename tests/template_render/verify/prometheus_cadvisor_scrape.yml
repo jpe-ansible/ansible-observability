@@ -4,11 +4,9 @@
 # prometheus.yml.j2 template against the REAL role defaults and the REAL
 # group_vars files (vars_files), so the expression under test is the one that
 # ships.
-#   1. A docker-tagged apps LXC uses the shared loader groups and appears in both targets.
-#      LXC is in both node_exporter and cAdvisor targets exactly once.
-#      Docker VM named in published inventory but absent from both Docker
-#      groups is skipped.
-#   2. Without Docker VMs, the Docker-tagged LXC remains a cAdvisor target.
+#   1. cAdvisor targets are the Docker VMs and the Twenty guest, once each. A Docker LXC, an
+#      isolated sandbox VM and a Docker VM that no group holds are skipped.
+#   2. Without Docker VMs, the Twenty guest remains a cAdvisor target.
 #   3. cAdvisor's keep regex retains the restart and health metrics used by rules.
 #   4. The guest_node_exporter keep regex matches the node_disk_* families and
 #      still rejects an unlisted node_disk_* family.
@@ -64,6 +62,9 @@
         docker-beta:
           ip: docker-beta.test.example
         docker-noaddr: {}
+        docker-sandbox:
+          ip: docker-sandbox.test.example
+          tags: [docker, agent-sandbox]
         docker-drift:
           ip: docker-drift.test.example
 
@@ -89,7 +90,7 @@
           biz-docker:
             ip: biz-docker.test.example
             node: node-alpha
-            tags: [apps, docker]
+            tags: [apps, docker, twenty]
         wan_hop_discovery_isp_hops: []
 
     - name: Load the fixture Docker VMs into the inventory groups
@@ -103,6 +104,7 @@
         - docker-alpha
         - docker-beta
         - docker-noaddr
+        - docker-sandbox
 
     - name: Load the apps Docker LXC into the groups of a Docker container
       ansible.builtin.add_host:
@@ -143,15 +145,14 @@
       ansible.builtin.set_fact:
         _jobs: "{{ _seeded.scrape_configs | selectattr('job_name', 'equalto', 'cadvisor') | list }}"
 
-    - name: Seeded render targets Docker VMs and the apps Docker LXC once
+    - name: Seeded render targets the Docker VMs and the Twenty guest once
       ansible.builtin.assert:
         quiet: true
         that:
           - _jobs | length == 1
           - >-
             _jobs[0].static_configs[0].targets
-            == ['apps-docker-lxc.test.example:18080', 'biz-docker.test.example:18080',
-            'docker-alpha.test.example:18080', 'docker-beta.test.example:18080']
+            == ['biz-docker.test.example:18080', 'docker-alpha.test.example:18080', 'docker-beta.test.example:18080']
           - >-
             _jobs[0].static_configs[0].targets | length
             == (_jobs[0].static_configs[0].targets | unique | list | length)
@@ -159,9 +160,9 @@
           - "'apps-docker-lxc' in groups['managed_linux_guests']"
         fail_msg: >-
           Seeded render has {{ _jobs | length }} cadvisor job(s): {{ _jobs }}.
-          Expected one job targeting the inventory-tagged Docker LXC and
-          addressed Docker VM group members at the fixture's cAdvisor port.
-        success_msg: The Docker LXC and VMs are targeted once from inventory groups.
+          Expected one job with the addressed Docker VMs and the Twenty guest,
+          without a Docker LXC or a sandbox VM.
+        success_msg: The Docker VMs and the Twenty guest are targeted once.
 
     - name: Isolate the guest node_exporter job and the apps LXC target
       ansible.builtin.set_fact:
@@ -244,7 +245,7 @@
       ansible.builtin.set_fact:
         tofu_data: "{{ _fixture_tofu_data | combine({'docker_vms': {}}) }}"
 
-    - name: Render prometheus.yml with only the Docker LXC group member
+    - name: Render prometheus.yml without Docker VMs
       ansible.builtin.set_fact:
         _empty: "{{ lookup('template', _pst_tpl) | from_yaml }}"
 
@@ -252,19 +253,19 @@
       ansible.builtin.set_fact:
         _empty_jobs: "{{ _empty.scrape_configs | selectattr('job_name', 'equalto', 'cadvisor') | list }}"
 
-    - name: The Docker LXC remains a cAdvisor target without Docker VMs
+    - name: The Twenty guest remains a cAdvisor target without Docker VMs
       ansible.builtin.assert:
         quiet: true
         that:
           - _empty_jobs | length == 1
           - >-
             _empty_jobs[0].static_configs[0].targets
-            == ['apps-docker-lxc.test.example:18080', 'biz-docker.test.example:18080']
+            == ['biz-docker.test.example:18080']
           - _empty_jobs[0].metric_relabel_configs[0].regex == (cadvisor_keep_metrics | join('|'))
         fail_msg: >-
-          The Docker-tagged LXC must remain in the cAdvisor target list after
-          the Docker VM inventory map is emptied.
-        success_msg: The Docker LXC target is inventory-group driven.
+          The Twenty guest must remain the only cAdvisor target after the
+          Docker VM inventory map is emptied.
+        success_msg: The Twenty guest does not depend on the Docker VMs.
 
     - name: Build the guest keep regex
       ansible.builtin.set_fact:

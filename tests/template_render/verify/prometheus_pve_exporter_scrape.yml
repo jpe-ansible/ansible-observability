@@ -160,6 +160,46 @@
           node with pve_node, and target only commissioned nodes. Rendered: {{ _pve_node_jobs }}
         success_msg: PVE node_exporter job has an explicit 30s timeout, pve_node labels, and commissioned targets.
 
+    - name: Isolate the PVE process and SMART exporter jobs
+      ansible.builtin.set_fact:
+        _process_jobs: "{{ _rendered.scrape_configs | selectattr('job_name', 'equalto', 'process_exporter') | list }}"
+        _smartctl_jobs: "{{ _rendered.scrape_configs | selectattr('job_name', 'equalto', 'smartctl_exporter') | list }}"
+
+    - name: Assert both exporter jobs target commissioned nodes and label the node
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _process_jobs | length == 1
+          - _process_jobs[0].scrape_interval == '60s'
+          - _process_jobs[0].scrape_timeout == '30s'
+          - _process_jobs[0].static_configs[0].targets == ['node-alpha.test.example:9256']
+          - _process_jobs[0].static_configs[0].labels.pve_node == 'node-alpha'
+          - _process_jobs[0].static_configs[1].targets == ['node-beta.test.example:9256']
+          - _process_jobs[0].static_configs[1].labels.pve_node == 'node-beta'
+          - >-
+            'node-gamma.test.example:9256' not in
+            (_process_jobs[0].static_configs | map(attribute='targets') | flatten | list)
+          # Unlike the listed families, the per-thread ones are dropped.
+          - >-
+            ['namedprocess_namegroup_write_bytes_total', 'namedprocess_namegroup_memory_bytes',
+             'namedprocess_namegroup_thread_io_bytes_total', 'namedprocess_namegroup_states']
+            | select('match', '^(' ~ _process_jobs[0].metric_relabel_configs[0].regex ~ ')$') | list
+            == ['namedprocess_namegroup_write_bytes_total', 'namedprocess_namegroup_memory_bytes']
+          - _smartctl_jobs | length == 1
+          - _smartctl_jobs[0].scrape_interval == '60s'
+          - _smartctl_jobs[0].scrape_timeout == '30s'
+          - _smartctl_jobs[0].static_configs[0].targets == ['node-alpha.test.example:9633']
+          - _smartctl_jobs[0].static_configs[0].labels.pve_node == 'node-alpha'
+          - _smartctl_jobs[0].static_configs[1].targets == ['node-beta.test.example:9633']
+          - _smartctl_jobs[0].static_configs[1].labels.pve_node == 'node-beta'
+          - >-
+            'node-gamma.test.example:9633' not in
+            (_smartctl_jobs[0].static_configs | map(attribute='targets') | flatten | list)
+        fail_msg: >-
+          Both PVE exporter jobs must target only commissioned nodes and set pve_node.
+          Rendered: {{ _process_jobs }} {{ _smartctl_jobs }}
+        success_msg: Process and SMART exporters target commissioned nodes.
+
     - name: Isolate the PVE zfs_exporter job
       ansible.builtin.set_fact:
         _pve_zfs_jobs: "{{ _rendered.scrape_configs | selectattr('job_name', 'equalto', 'pve_zfs_exporter') | list }}"
