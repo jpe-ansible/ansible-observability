@@ -64,5 +64,8 @@
     - name: Load the monitoring secrets
       ansible.builtin.import_tasks: tasks/monitoring_secrets.yml
 
-  roles:
-    - role: jacobpevans.observability.service_deadman
+  # A step, not a play role: a play role checks its inputs in runs with other tags too.
+  tasks:
+    - name: Deploy the service watchdog
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.service_deadman

@@ -1,6 +1,5 @@
 ---
-# Adds the guests that Prometheus only reads, in the groups its values name. No
-# play here connects to them, so they get an address and no connection.
+# Adds the groups Prometheus reads while preserving variables already resolved.
 
 - name: Add the running containers to the groups Prometheus reads
   ansible.builtin.add_host:
@@ -12,7 +11,6 @@
     os_type: "{{ item.value.os_type | default('debian') }}"
     engine: "{{ tofu_data.llm_gpu_engine | default('llama_cpp') }}"
     tag_groups:
-      docker: docker_group
       git-mirror: git_mirror_group
       llm-gpu-classify: llm_gpu_classify_group
       llm-router: llm_router_group

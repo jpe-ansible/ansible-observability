@@ -12,8 +12,11 @@
     - name: Load the inventory and the ClickHouse passwords
       ansible.builtin.import_tasks: tasks/clickhouse_inputs.yml
 
-  roles:
-    - role: jacobpevans.observability.clickhouse_docker
+  # A step, not a play role: a play role checks its inputs in runs with other tags too.
+  tasks:
+    - name: Configure ClickHouse
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.clickhouse_docker
 
 - name: Configure Langfuse
   hosts: langfuse_group
@@ -32,5 +35,7 @@
     - name: Name the settings this run changes
       ansible.builtin.import_tasks: tasks/langfuse_changes.yml
 
-  roles:
-    - role: jacobpevans.observability.langfuse_docker
+  tasks:
+    - name: Configure Langfuse
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.langfuse_docker

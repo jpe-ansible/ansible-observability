@@ -46,8 +46,11 @@
   gather_facts: true
   tags:
     - cribl_edge
-  roles:
-    - role: dryvist.homelab.cribl_edge
+  # A step, not a play role: a play role checks its inputs in runs with other tags too.
+  tasks:
+    - name: Configure Cribl Edge
+      ansible.builtin.include_role:
+        name: dryvist.homelab.cribl_edge
 
 - name: Install the packs of Cribl Edge
   hosts: cribl_edge
@@ -55,5 +58,7 @@
   gather_facts: false
   tags:
     - cribl_packs
-  roles:
-    - role: dryvist.homelab.cribl_packs
+  tasks:
+    - name: Install the packs
+      ansible.builtin.include_role:
+        name: dryvist.homelab.cribl_packs

@@ -43,7 +43,8 @@
     "board-b": { "vmid": 122, "hostname": "board-b", "node": "node-a", "ip": "192.0.2.36", "tags": ["glance"] },
     "wall-a": { "vmid": 123, "hostname": "wall-a", "node": "node-a", "ip": "192.0.2.37", "tags": ["wall"] },
     "traces-b": { "vmid": 124, "hostname": "traces-b", "node": "node-a", "ip": "192.0.2.38", "tags": ["phoenix"] },
-    "llm-traces-a": { "vmid": 125, "hostname": "llm-traces-a", "node": "node-a", "ip": "192.0.2.39", "tags": ["langfuse"] }
+    "llm-traces-a": { "vmid": 125, "hostname": "llm-traces-a", "node": "node-a", "ip": "192.0.2.39", "tags": ["langfuse"] },
+    "apps-a": { "vmid": 126, "hostname": "apps-a", "node": "node-a", "ip": "192.0.2.40", "tags": ["docker"] }
   },
   "vms": {
     "linux-a": { "vmid": 201, "hostname": "linux-a", "ip": "192.0.2.31", "ansible_connection": "ssh" },
