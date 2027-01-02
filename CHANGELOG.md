@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.8](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.7...v0.32.8) (2027-01-02)
+
+
+### Bug Fixes
+
+* **inventory:** connect the Docker guests ([#126](https://github.com/jpe-ansible/ansible-observability/issues/126)) ([2be5bdf](https://github.com/jpe-ansible/ansible-observability/commit/2be5bdff90e077e62cbb4c1ced36f72bddf08bec))
+
 ## [0.32.7](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.6...v0.32.7) (2027-01-02)
 
 
