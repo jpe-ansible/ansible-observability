@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.7](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.6...v0.32.7) (2027-01-02)
+
+
+### Bug Fixes
+
+* **clickhouse:** keep the query and part logs for good ([#125](https://github.com/jpe-ansible/ansible-observability/issues/125)) ([d3efd93](https://github.com/jpe-ansible/ansible-observability/commit/d3efd931b8010ece015513125a29f970b212c1b4))
+
 ## [0.32.6](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.5...v0.32.6) (2027-01-02)
 
 
