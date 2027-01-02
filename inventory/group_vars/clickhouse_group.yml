@@ -9,6 +9,9 @@ clickhouse_docker_prometheus_port: "{{ tofu_data.constants.service_ports.clickho
 # The data lies on its own mount, not below the directory of the compose file.
 clickhouse_docker_ch_data_dir: /var/lib/clickhouse
 
+# The query and part logs are history, which is kept for good.
+clickhouse_docker_system_log_ttl_days: 36500
+
 clickhouse_docker_app_password: "{{ bao_clickhouse_secrets.APP_PASSWORD }}"
 clickhouse_docker_grafana_password: "{{ bao_clickhouse_secrets.GRAFANA_PASSWORD }}"
 clickhouse_docker_hyperdx_password: "{{ bao_clickhouse_secrets.HYPERDX_PASSWORD }}"
