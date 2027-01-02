@@ -8,6 +8,7 @@
     timeout: 60
   register: grafana_plugins_catalog_response
   changed_when: false
+  check_mode: false
 
 - name: Keep the catalog items
   ansible.builtin.set_fact:
