@@ -58,5 +58,7 @@
   gather_facts: false
   tags:
     - cribl_packs
-  roles:
-    - role: dryvist.homelab.cribl_packs
+  tasks:
+    - name: Install the packs
+      ansible.builtin.include_role:
+        name: dryvist.homelab.cribl_packs

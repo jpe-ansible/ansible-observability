@@ -35,5 +35,7 @@
     - name: Name the settings this run changes
       ansible.builtin.import_tasks: tasks/langfuse_changes.yml
 
-  roles:
-    - role: jacobpevans.observability.langfuse_docker
+  tasks:
+    - name: Configure Langfuse
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.langfuse_docker

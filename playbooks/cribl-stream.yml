@@ -28,7 +28,7 @@
     - name: Configure Cribl Stream
       ansible.builtin.include_role:
         name: jacobpevans.observability.cribl_stream
-        public: true
+        public: true # The post task reads cribl_stream_otel_port.
   post_tasks:
     - name: Wait until the first node takes data again
       ansible.builtin.wait_for:
@@ -53,8 +53,10 @@
   gather_facts: true
   tags:
     - unpoller
-  roles:
-    - role: jacobpevans.observability.unpoller
+  tasks:
+    - name: Install unpoller
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.unpoller
 
 - name: Install the Cribl packs
   hosts: cribl_stream_group
@@ -62,5 +64,7 @@
   gather_facts: false
   tags:
     - cribl_packs
-  roles:
-    - role: dryvist.homelab.cribl_packs
+  tasks:
+    - name: Install the packs
+      ansible.builtin.include_role:
+        name: dryvist.homelab.cribl_packs
