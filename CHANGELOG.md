@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.3](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.2...v0.32.3) (2027-01-02)
+
+
+### Performance Improvements
+
+* **grafana-plugins:** mirror only the Linux build of each plugin ([#117](https://github.com/jpe-ansible/ansible-observability/issues/117)) ([51c1ca3](https://github.com/jpe-ansible/ansible-observability/commit/51c1ca39f1d552e263592d5f9ded6c0ad7bc1d4e))
+
 ## [0.32.2](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.1...v0.32.2) (2027-01-02)
 
 
