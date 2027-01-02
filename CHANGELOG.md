@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.31.0...v0.31.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **grafana:** measure the age of a rule against the interval of its group ([#108](https://github.com/jpe-ansible/ansible-observability/issues/108)) ([605d763](https://github.com/jpe-ansible/ansible-observability/commit/605d763a53674f24cc9285262de070cf1e324652))
+
 ## [0.31.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.30.1...v0.31.0) (2027-01-01)
 
 
