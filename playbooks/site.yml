@@ -22,8 +22,11 @@
     - name: Load the controller's connection
       ansible.builtin.import_tasks: tasks/unifi_secrets.yml
 
-  roles:
-    - role: jacobpevans.observability.unifi_metrics
+  # A step, not a play role: a play role checks its inputs in runs with other tags too.
+  tasks:
+    - name: Deploy the collector
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.unifi_metrics
 
 - name: Deploy Cribl Edge
   ansible.builtin.import_playbook: cribl-edge.yml
