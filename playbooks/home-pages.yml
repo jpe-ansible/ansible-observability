@@ -13,8 +13,11 @@
     - name: Load what the home pages read
       ansible.builtin.import_tasks: tasks/home_page_inputs.yml
 
-  roles:
-    - role: jacobpevans.apps.homepage
+  # A step, not a play role: a play role checks its inputs in runs with other tags too.
+  tasks:
+    - name: Configure Homepage
+      ansible.builtin.include_role:
+        name: jacobpevans.apps.homepage
 
 - name: Configure Glance
   hosts: glance_group
@@ -31,8 +34,10 @@
     - name: Load the key of the model profile tile
       ansible.builtin.import_tasks: tasks/glance_secrets.yml
 
-  roles:
-    - role: jacobpevans.apps.glance
+  tasks:
+    - name: Configure Glance
+      ansible.builtin.include_role:
+        name: jacobpevans.apps.glance
 
 - name: Configure the server-room wall
   hosts: wall_group
@@ -49,5 +54,7 @@
     - name: Load the wall's ClickHouse password
       ansible.builtin.import_tasks: tasks/wall_secrets.yml
 
-  roles:
-    - role: jacobpevans.apps.wall
+  tasks:
+    - name: Configure the server-room wall
+      ansible.builtin.include_role:
+        name: jacobpevans.apps.wall

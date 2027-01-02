@@ -48,8 +48,11 @@
     - prometheus
     - blackbox
     - monitoring
-  roles:
-    - role: jacobpevans.observability.prometheus_stack
+  # A step, not a play role: a play role checks its inputs in runs with other tags too.
+  tasks:
+    - name: Configure Prometheus
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.prometheus_stack
 
 - name: Configure the latency probes
   hosts: prometheus_group
@@ -58,8 +61,10 @@
   tags:
     - smokeping
     - monitoring
-  roles:
-    - role: jacobpevans.observability.network_quality
+  tasks:
+    - name: Configure the latency probes
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.network_quality
 
 - name: Deploy the Proxmox exporter
   hosts: prometheus_group
@@ -78,5 +83,7 @@
   tags:
     - pbs_exporter
     - monitoring
-  roles:
-    - role: jacobpevans.observability.pbs_exporter
+  tasks:
+    - name: Deploy the backup server exporter
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.pbs_exporter
