@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.0...v0.32.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **grafana:** read the plugin catalog in check runs too ([#114](https://github.com/jpe-ansible/ansible-observability/issues/114)) ([2527ad7](https://github.com/jpe-ansible/ansible-observability/commit/2527ad7aa09c0fcce84d8c3cb503d8b21ec2a5d8))
+
 ## [0.32.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.31.1...v0.32.0) (2027-01-02)
 
 
