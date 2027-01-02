@@ -66,3 +66,6 @@ pve_zfs_exporter_scrape_targets: >-
 # The exporter runs beside Prometheus and listens on its role's configured port.
 prometheus_stack_pve_exporter_address: >-
   {{ '127.0.0.1:' ~ (prometheus_pve_exporter_port | default(9221) | string) }}
+
+# The backup server exporter runs beside Prometheus too and reads this one API.
+pbs_exporter_endpoint: "https://{{ tofu_data.containers.pbs.fqdn }}:8007"
