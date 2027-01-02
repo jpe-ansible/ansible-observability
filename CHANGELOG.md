@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.2](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.1...v0.32.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **unifi:** check the collector's inputs only in its own runs ([#112](https://github.com/jpe-ansible/ansible-observability/issues/112)) ([e58b6c7](https://github.com/jpe-ansible/ansible-observability/commit/e58b6c70f85d314bcec6d999471154eb5b87af83))
+
 ## [0.32.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.0...v0.32.1) (2027-01-02)
 
 
