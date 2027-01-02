@@ -67,6 +67,7 @@
             'health': ruler_rule.health | default('unknown'),
             'state': ruler_rule.state | default('unknown'),
             'lastEvaluation': ruler_rule.lastEvaluation | default(''),
+            'interval': ruler_group.interval | default(0),
             'alert_rule_uids': alert_uids.values
           }) -%}
         {%- endfor -%}
@@ -109,16 +110,17 @@
   loop_control:
     label: "{{ item.uid }}"
 
-- name: Assert non-nodata pinned-release rules evaluated within the last 10 minutes
+# A group with a long interval may miss one evaluation, as the 10 minutes allow the others.
+- name: Assert non-nodata pinned-release rules evaluated within 10 minutes or two intervals
   ansible.builtin.assert:
     that: >-
       (now(utc=true) -
         (_release_rule_match.lastEvaluation
          | regex_replace('\\.\\d+Z$', 'Z')
          | to_datetime('%Y-%m-%dT%H:%M:%SZ'))
-      ).total_seconds() < 600
+      ).total_seconds() < [600, 2 * _release_rule_match.interval] | max
     fail_msg: >-
-      Pinned-release rule uid "{{ item.uid }}" last evaluated more than 10 minutes ago
+      Pinned-release rule uid "{{ item.uid }}" was not evaluated in time
       ({{ _release_rule_match.lastEvaluation | default('MISSING') }}).
   vars:
     _release_rule_match: "{{ item.matches | first | default(_release_rule_missing) }}"
