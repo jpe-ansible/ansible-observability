@@ -11,5 +11,8 @@
     - name: Load the inventory and the secrets
       ansible.builtin.import_tasks: tasks/phoenix_inputs.yml
 
-  roles:
-    - role: jacobpevans.observability.phoenix_docker
+  # A step, not a play role: a play role checks its inputs in runs with other tags too.
+  tasks:
+    - name: Deploy Phoenix
+      ansible.builtin.include_role:
+        name: jacobpevans.observability.phoenix_docker
