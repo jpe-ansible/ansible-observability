@@ -50,6 +50,7 @@
           glance_group: [glance]
           wall_group: [wall]
           clickhouse_group: [clickhouse]
+          docker_group: [docker]
           langfuse_group: [langfuse]
           # The watchdog runs on these; their services deploy from other repositories.
           technitium_dns_group: [dns]

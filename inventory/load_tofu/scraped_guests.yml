@@ -1,6 +1,5 @@
 ---
-# Adds the guests that Prometheus only reads, in the groups its values name. No
-# play here connects to them, so they get an address and no connection.
+# Adds the groups Prometheus reads while preserving variables already resolved.
 
 - name: Add the running containers to the groups Prometheus reads
   ansible.builtin.add_host:

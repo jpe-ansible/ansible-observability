@@ -24,6 +24,24 @@
       vars:
         site_plays: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../playbooks/site.yml') | from_yaml }}"
 
+    - name: Require Docker containers to retain their resolved connection
+      ansible.builtin.assert:
+        that:
+          - docker_guest_names | length > 0
+          - docker_guest_names | difference(groups['lxc_containers']) | length == 0
+          - >-
+            docker_guest_hostvars | selectattr('ansible_connection', 'defined') | list | length
+            == docker_guest_names | length
+          - >-
+            docker_guest_hostvars | selectattr('ansible_host', 'defined') | list | length
+            == docker_guest_names | length
+        quiet: true
+      vars:
+        docker_guest_names: >-
+          {{ groups['docker_group']
+             | intersect(hostvars['localhost'].running_containers | dict2items | map(attribute='key') | list) }}
+        docker_guest_hostvars: "{{ docker_guest_names | map('extract', hostvars) | list }}"
+
 - name: Verify how the list of watched services is made
   hosts: localhost
   connection: local
