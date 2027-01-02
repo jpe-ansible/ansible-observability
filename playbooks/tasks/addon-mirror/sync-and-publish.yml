@@ -50,6 +50,8 @@
         object: "{{ addon_mirror_object_storage_prefix }}/{{ item.name }}.{{ addon_mirror_extension }}"
         src: "{{ addon_mirror_sync_tmpdir }}/{{ item.name }}.{{ addon_mirror_extension }}"
         mode: put
+        encrypt: false
+        permission: [] # The key may not set an access list.
       loop: "{{ addon_mirror_to_sync }}"
       loop_control:
         label: "{{ item.name }}"
@@ -74,6 +76,8 @@
         object: "{{ addon_mirror_object_storage_prefix }}/manifest.json"
         content: "{{ addon_mirror_manifest | to_nice_json }}"
         mode: put
+        encrypt: false
+        permission: [] # The key may not set an access list.
 
 - name: Summary
   ansible.builtin.debug:
