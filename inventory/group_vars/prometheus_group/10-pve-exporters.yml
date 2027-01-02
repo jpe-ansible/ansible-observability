@@ -69,3 +69,6 @@ prometheus_stack_pve_exporter_address: >-
 
 # The backup server exporter runs beside Prometheus too and reads this one API.
 pbs_exporter_endpoint: "https://{{ tofu_data.containers.pbs.fqdn }}:8007"
+# The backup server role publishes its tokens under these field names.
+pbs_exporter_token_id: "{{ bao_apps_secrets.PBS_TOKEN_ID | default('') }}"
+pbs_exporter_token_secret: "{{ bao_apps_secrets.PBS_TOKEN_SECRET | default('') }}"
