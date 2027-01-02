@@ -99,6 +99,21 @@ class VerifyGrafanaDashboardsExpression(unittest.TestCase):
                     self.assertNotIn("filter plugin", run.stdout + run.stderr)
                     self.assertEqual(run.returncode == 0, fresh, run.stdout[-500:])
 
+    def test_release_rule_may_be_as_old_as_two_intervals_of_its_group(self):
+        tasks = yaml.safe_load(RELEASE_TASKS.read_text(encoding="utf-8"))
+        task = next(task for task in tasks if "two intervals" in task["name"])
+        now = datetime.now(timezone.utc)
+        for interval, minutes, fresh in [(60, 9, True), (60, 11, False), (1800, 50, True), (1800, 70, False)]:
+            with self.subTest(interval=interval, minutes=minutes):
+                stamp = (now - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                run = subprocess.run(
+                    ["ansible", "localhost", "-i", "localhost,", "-c", "local", "-m", "ansible.builtin.assert",
+                     "-a", json.dumps({"that": task["ansible.builtin.assert"]["that"]}),
+                     "-e", json.dumps({"_release_rule_match": {"lastEvaluation": stamp, "interval": interval}})],
+                    cwd=REPO, capture_output=True, text=True,
+                )
+                self.assertEqual(run.returncode == 0, fresh, run.stdout[-500:])
+
     def test_read_only_api_calls_run_in_check_mode(self):
         plays = yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))
         tasks = [task for play in plays for task in play.get("tasks", [])]
