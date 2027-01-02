@@ -37,6 +37,8 @@
       containers:
         grafana:
           hostname: metrics-store
+        pbs:
+          fqdn: backup-server.example.test
         agentgateway:
           ip: agw.test.example
           tags: [agentgateway]
@@ -124,6 +126,15 @@
           The PVE exporter job must query each commissioned node through the
           local exporter and pass the node as __param_target. Rendered: {{ _jobs }}
         success_msg: One PVE exporter scrape job with inventory targets and relabeling.
+
+    - name: Assert the backup server exporter reads the inventory's server and is scraped locally
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - pbs_exporter_endpoint == 'https://backup-server.example.test:8007'
+          - >-
+            _rendered.scrape_configs | selectattr('job_name', 'equalto', 'pbs_exporter')
+            | map(attribute='static_configs') | list == [[{'targets': ['127.0.0.1:10019']}]]
 
     - name: Isolate the PVE node_exporter job
       ansible.builtin.set_fact:

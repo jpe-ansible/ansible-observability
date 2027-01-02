@@ -20,6 +20,7 @@
     - blackbox
     - smokeping
     - prometheus_pve_exporter
+    - pbs_exporter
     - monitoring
   tasks:
     - name: Load the inventory and the secrets
@@ -69,3 +70,13 @@
     - monitoring
   roles:
     - role: jacobpevans.observability.prometheus_pve_exporter
+
+- name: Deploy the backup server exporter
+  hosts: prometheus_group
+  become: true
+  gather_facts: false
+  tags:
+    - pbs_exporter
+    - monitoring
+  roles:
+    - role: jacobpevans.observability.pbs_exporter

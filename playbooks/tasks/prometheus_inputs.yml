@@ -21,6 +21,8 @@
           - apps/tracker-metrics
           - path: apps/pve-exporter
             optional: true
+          - path: apps/pbs-exporter
+            optional: true
       - name: local-llm
         paths:
           - ai/llm

@@ -16,6 +16,7 @@ Deploys the monitoring and logging services. This repository holds the playbooks
 | Prometheus | `jacobpevans.observability.prometheus_stack` | `prometheus` |
 | Latency probes | `jacobpevans.observability.network_quality` | `smokeping` |
 | Proxmox exporter | `jacobpevans.observability.prometheus_pve_exporter` | `prometheus_pve_exporter` |
+| Backup server exporter | `jacobpevans.observability.pbs_exporter` | `pbs_exporter` |
 | ntfy push server | `jacobpevans.observability.ntfy_docker` | `ntfy` |
 | Status page and uptime monitors | `jacobpevans.observability.status_stack` | `status` |
 | Homepage | `jacobpevans.apps.homepage` | `homepage` |
