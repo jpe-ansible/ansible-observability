@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/jpe-ansible/ansible-observability/compare/v0.31.1...v0.32.0) (2027-01-02)
+
+
+### Features
+
+* **prometheus:** deploy and scrape the backup server exporter ([#110](https://github.com/jpe-ansible/ansible-observability/issues/110)) ([6896e6f](https://github.com/jpe-ansible/ansible-observability/commit/6896e6fc8011773da58be082c2c8f9d6c7df8f62))
+
 ## [0.31.1](https://github.com/jpe-ansible/ansible-observability/compare/v0.31.0...v0.31.1) (2027-01-02)
 
 
