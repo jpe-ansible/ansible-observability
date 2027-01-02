@@ -62,7 +62,7 @@ A run reads these environment variables:
 - `BAO_ADDR`, `BAO_CACERT`, `BAO_TOKEN`
 - `OPENBAO_APPROLE_APPS_ROLE_ID` and `_SECRET_ID`; for Cribl Edge, Cribl Stream, Prometheus and Langfuse also those of `LOCAL_LLM`,
   for Stream those of `CLICKHOUSE_INGEST`
-- the same pair of `MONITORING` for ntfy, the status page and the watchdog; for ntfy also that of `NTFY`
+- the same pair of `MONITORING` for ntfy, the status page and the watchdog; for ntfy and Cribl Stream also that of `NTFY`
 - the same pair of `CLICKHOUSE` and `CLICKHOUSE_WALL` for ClickHouse
 - the same pair of `CLICKHOUSE_WALL` for the wall, and `WALL_REPO_GRAPH_REPO` (owner/name) for its repository graph
 - `OPENBAO_SEED_WRITER_TOKEN` for the renewal of Langfuse's Redis password

@@ -24,6 +24,12 @@
           - mount: config
             path: apps/github-events
             enabled: "{{ cribl_stream_github_events_enabled | bool }}"
+          - "{{ cribl_stream_vikunja_task_events_leaf | combine({'optional': true}) }}"
+      # The Slack webhooks; the task activity line posts to one of them.
+      - name: ntfy
+        paths:
+          - mount: ext-notify
+            path: slack/webhooks/rw
       - name: trace_archive_b2
         credential_domain: apps
         paths:
@@ -43,6 +49,9 @@
 - name: Publish the secrets to the hosts
   ansible.builtin.set_fact:
     bao_apps_secrets: "{{ secrets['apps'] | dict2items | selectattr('key', 'in', own_fields) | items2dict }}"
+    bao_slack_webhooks: >-
+      {{ secrets['ntfy'] | dict2items
+         | selectattr('key', 'equalto', cribl_stream_vikunja_task_activity_slack_webhook_key) | items2dict }}
     bao_trace_archive_b2_secrets: "{{ secrets['trace_archive_b2'] }}"
     bao_local_llm_secrets: "{{ secrets['local-llm'] }}"
     bao_clickhouse_ingest_secrets: "{{ secrets['clickhouse-ingest'] }}"
@@ -56,4 +65,7 @@
       - bmc_cribl_password
       - nautobot_drift_hec_token
       - queue_url
+      - >-
+        {{ cribl_stream_vikunja_task_events_leaf | combine({'kind': 'PASSWORD'})
+           | dryvist.homelab.secret_path('field') }}
   no_log: true

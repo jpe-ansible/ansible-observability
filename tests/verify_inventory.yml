@@ -239,6 +239,22 @@
       vars:
         cribl_stream_otel_collector_enabled: true
 
+    - name: Require the task events and their Slack line only with both secrets
+      ansible.builtin.assert:
+        that:
+          - cribl_stream_vikunja_task_events_enabled | bool == item.seeded
+          - cribl_stream_vikunja_task_events_password == ('example-password' if item.seeded else '')
+          - >-
+            cribl_stream_vikunja_task_activity_slack_url
+            == ('https://hooks.example.test/activity' if item.seeded else '')
+      vars:
+        bao_apps_secrets: "{{ {'VIKUNJA_TASK_EVENTS_RW_PASSWORD': 'example-password'} if item.seeded else {} }}"
+        bao_slack_webhooks: >-
+          {{ {'vikunja-activity': 'https://hooks.example.test/activity'} if item.seeded else {} }}
+      loop:
+        - seeded: true
+        - seeded: false
+
 - name: Verify what the Phoenix role reads
   hosts: phoenix_group
   gather_facts: false
