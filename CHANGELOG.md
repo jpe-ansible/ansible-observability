@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.5](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.4...v0.32.5) (2027-01-02)
+
+
+### Bug Fixes
+
+* **playbooks:** check a role's inputs only in its own runs ([#121](https://github.com/jpe-ansible/ansible-observability/issues/121)) ([2fd6e0d](https://github.com/jpe-ansible/ansible-observability/commit/2fd6e0df3476a79c39ed5ccf957fe5827e9c1419))
+
 ## [0.32.4](https://github.com/jpe-ansible/ansible-observability/compare/v0.32.3...v0.32.4) (2027-01-02)
 
 
