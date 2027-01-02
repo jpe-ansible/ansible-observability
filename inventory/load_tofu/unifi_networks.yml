@@ -24,6 +24,8 @@
         object: unifi_networks.json
         dest: "{{ unifi_networks_tmp.path }}"
         mode: get
+        # The login may read the object but not look the bucket up.
+        ignore_nonexistent_bucket: true
         endpoint_url: "{{ lookup('ansible.builtin.env', 'S3_ENDPOINT') }}"
         access_key: "{{ lookup('ansible.builtin.env', 'S3_ACCESS_KEY') }}"
         secret_key: "{{ lookup('ansible.builtin.env', 'S3_SECRET_KEY') }}"
