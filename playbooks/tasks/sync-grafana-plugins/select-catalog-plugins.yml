@@ -16,7 +16,7 @@
         'name': item.slug,
         'desired_version': grafana_plugins_version | string,
         'asset_url': grafana_plugins_api ~ '/plugins/' ~ item.slug
-                     ~ '/versions/' ~ grafana_plugins_version ~ '/download',
+                     ~ '/versions/' ~ grafana_plugins_version ~ '/download?os=linux&arch=amd64',
       }] }}
   vars:
     grafana_plugins_version: "{{ grafana_plugins_pinned_versions[item.slug] | default(item.version) }}"
